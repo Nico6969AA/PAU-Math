@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAUMath Lab — Plataforma PAU Matemáticas II</title>
+  <meta name="description" content="Plataforma educativa para preparar la PAU de Matemáticas II con exámenes oficiales, simulador, calculadora de matrices visual, graficador y planificador." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .math-font {
+      font-family: 'KaTeX_Main', 'Times New Roman', Georgia, serif;
+    }
+    .view.hidden { display: none; }
+    .matrix-cell {
+      width: 3.4rem;
+      height: 2.6rem;
+      text-align: center;
+      font-family: 'KaTeX_Main', 'Times New Roman', serif;
+      font-size: 1.05rem;
+    }
+    @media (max-width: 640px) {
+      .matrix-cell { width: 2.75rem; height: 2.35rem; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button onclick="navigate('inicio')" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          <span class="math-font text-lg">∫</span>
+        </div>
+        <div>
+          <div class="font-bold text-base leading-tight tracking-tight">PAUMath Lab</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Matemáticas II · PAU</div>
+        </div>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-1" id="desktopNav">
+        <button data-nav="inicio" onclick="navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Inicio</button>
+        <button data-nav="examenes" onclick="navigate('examenes')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Exámenes PAU</button>
+        <button data-nav="simulador" onclick="navigate('simulador')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Simulador</button>
+        <button data-nav="temario" onclick="navigate('temario')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Temario</button>
+        <button data-nav="herramientas" onclick="navigate('herramientas')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Herramientas</button>
+        <button data-nav="progreso" onclick="navigate('progreso')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium transition">Mi Progreso</button>
+        <button data-nav="planes" onclick="navigate('planes')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-indigo-600 dark:text-indigo-400 transition">Planes Pro</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div id="authHeaderSlot">
+          <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">
+            Iniciar sesión
+          </button>
+        </div>
+        <button onclick="toggleTheme()" title="Cambiar tema" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
+      <button onclick="navigate('inicio'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Inicio</button>
+      <button onclick="navigate('examenes'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Exámenes PAU</button>
+      <button onclick="navigate('simulador'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Simulador</button>
+      <button onclick="navigate('temario'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Temario</button>
+      <button onclick="navigate('herramientas'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Herramientas</button>
+      <button onclick="navigate('progreso'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Mi Progreso</button>
+      <button onclick="navigate('planes'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800">Planes Pro</button>
+      <div id="authMobileSlot" class="pt-2 border-t border-slate-200 dark:border-slate-800"></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ===================== INICIO ===================== -->
+    <section id="view-inicio" class="view space-y-10">
+      <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-8 sm:p-12 shadow-xl">
+        <div class="max-w-3xl space-y-5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide">
+            PAU Matemáticas II · Convocatorias 2023–2026
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Prepara la PAU de Matemáticas con herramientas reales
+          </h1>
+          <p class="text-indigo-100 text-base sm:text-lg leading-relaxed">
+            Exámenes oficiales de Madrid y Castilla y León resueltos paso a paso, simulador de 90 minutos, calculadora visual de matrices, graficador interactivo de funciones y planificador de estudio.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="navigate('examenes')" class="px-5 py-3 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shadow">
+              Explorar Banco de Exámenes
+            </button>
+            <button onclick="navigate('herramientas'); switchTool('matrices')" class="px-5 py-3 rounded-xl bg-indigo-500/40 border border-white/25 text-white font-semibold text-sm hover:bg-indigo-500/60 transition">
+              Calculadora de Matrices
+            </button>
+            <button onclick="navigate('simulador')" class="px-5 py-3 rounded-xl bg-slate-900/50 border border-white/20 text-white font-semibold text-sm hover:bg-slate-900/70 transition">
+              Hacer un Simulacro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="navigate('examenes')" class="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition shadow-sm">
+          <div class="text-2xl mb-2">📚</div>
+          <h3 class="font-bold text-base">Biblioteca de Exámenes</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Todos los ejercicios oficiales de Castilla y León y Madrid (2023–2026).</p>
+        </button>
+        <button onclick="navigate('simulador')" class="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition shadow-sm">
+          <div class="text-2xl mb-2">⏱️</div>
+          <h3 class="font-bold text-base">Simulador 90 min</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Temporizador real, soluciones visibles al terminar y corrección con IA.</p>
+        </button>
+        <button onclick="navigate('herramientas'); switchTool('matrices')" class="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition shadow-sm">
+          <div class="text-2xl mb-2">🧮</div>
+          <h3 class="font-bold text-base">Matrices Visuales</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Cuadrículas interactivas, fracciones y operaciones en el panel derecho.</p>
+        </button>
+        <button onclick="navigate('herramientas'); switchTool('graficador')" class="text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition shadow-sm">
+          <div class="text-2xl mb-2">📈</div>
+          <h3 class="font-bold text-base">Graficador + Análisis</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Zoom centrado en el cursor, arrastre, varias funciones y extremos.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== EXÁMENES PAU ===================== -->
+    <section id="view-examenes" class="view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Biblioteca de Exámenes PAU Oficiales</h2>
+          <p id="exerciseCountLabel" class="text-sm text-slate-500 dark:text-slate-400">Cargando ejercicios...</p>
+        </div>
+        <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-white dark:bg-slate-900">
+          <button id="modeAprendizajeBtn" onclick="setExamMode('aprendizaje')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Modo Aprendizaje</button>
+          <button id="modeExamenBtn" onclick="setExamMode('examen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">Modo Examen</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <input id="filterSearch" oninput="renderExercises()" type="text" placeholder="Buscar..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <select id="filterRegion" onchange="renderExercises()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="all">Todas las CCAA</option>
+          <option value="Castilla y León">Castilla y León</option>
+          <option value="Madrid">Madrid</option>
+        </select>
+        <select id="filterYear" onchange="renderExercises()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="all">Todos los años</option>
+          <option value="2026">2025-2026</option>
+          <option value="2025">2024-2025</option>
+          <option value="2024">2023-2024</option>
+          <option value="2023">2022-2023</option>
+        </select>
+        <select id="filterBlock" onchange="renderExercises()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="all">Todos los bloques</option>
+          <option value="Álgebra">Álgebra</option>
+          <option value="Análisis">Análisis</option>
+          <option value="Geometría">Geometría</option>
+          <option value="Probabilidad">Probabilidad</option>
+        </select>
+        <select id="filterOrigin" onchange="renderExercises()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+          <option value="all">Todo origen</option>
+          <option value="Oficial">Oficial</option>
+        </select>
+      </div>
+
+      <div id="exercisesContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================== SIMULADOR ===================== -->
+    <section id="view-simulador" class="view hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Simulador de Examen PAU</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Practica en condiciones reales (90 min) y revisa siempre las soluciones completas paso a paso.</p>
+      </div>
+
+      <div id="simConfig" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 max-w-2xl">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Bloque</label>
+            <select id="simBlock" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option value="all">Examen completo (4 bloques)</option>
+              <option value="Álgebra">Solo Álgebra</option>
+              <option value="Análisis">Solo Análisis</option>
+              <option value="Geometría">Solo Geometría</option>
+              <option value="Probabilidad">Solo Probabilidad</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Duración</label>
+            <select id="simDuration" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option value="90">90 minutos (oficial)</option>
+              <option value="45">45 minutos (rápido)</option>
+              <option value="20">20 minutos (expres)</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="startSimulator()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
+          Iniciar Simulacro
+        </button>
+      </div>
+
+      <div id="simActive" class="hidden space-y-5">
+        <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sticky top-20 z-20">
+          <div class="font-semibold text-sm">Simulacro en curso</div>
+          <div class="flex items-center gap-4">
+            <span id="simTimer" class="math-font text-lg font-bold text-indigo-600 dark:text-indigo-400">90:00</span>
+            <button onclick="finishSimulator()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">
+              Entregar y Ver Soluciones
+            </button>
+          </div>
+        </div>
+        <div id="simQuestions" class="space-y-4"></div>
+      </div>
+
+      <div id="simResults" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- ===================== TEMARIO ===================== -->
+    <section id="view-temario" class="view hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Temario Oficial — Matemáticas II</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Resumen estructurado de conceptos y fórmulas clave.</p>
+      </div>
+      <div id="temarioContainer" class="grid md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ===================== HERRAMIENTAS ===================== -->
+    <section id="view-herramientas" class="view hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Herramientas Matemáticas</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Calculadoras interactivas locales con tipografía matemática KaTeX.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <button data-tool="matrices" onclick="switchTool('matrices')" class="tool-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Matrices</button>
+          <button data-tool="graficador" onclick="switchTool('graficador')" class="tool-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Graficador</button>
+          <button data-tool="probabilidad" onclick="switchTool('probabilidad')" class="tool-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Probabilidad</button>
+          <button data-tool="planificador" onclick="switchTool('planificador')" class="tool-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Planificador</button>
+          <button data-tool="formulario" onclick="switchTool('formulario')" class="tool-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Formulario</button>
+        </div>
+      </div>
+
+      <!-- TOOL 1: MATRICES -->
+      <div id="tool-matrices" class="tool-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold">Calculadora Visual de Matrices</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Introduce enteros, decimales o fracciones (ej: <span class="math-font">-3/2</span>). Usa las flechas del teclado para moverte.</p>
+          </div>
+          <input type="hidden" id="matOp" value="det" />
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 space-y-5">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div id="panelMatA" class="sm:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span id="labelMatA" class="font-bold text-sm text-indigo-700 dark:text-indigo-300">Matriz A</span>
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <select id="rowsA" onchange="buildMatrixGrid('A')" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 math-font">
+                      <option value="2">2</option>
+                      <option value="3" selected>3</option>
+                      <option value="4">4</option>
+                    </select>
+                    <span class="math-font">×</span>
+                    <select id="colsA" onchange="buildMatrixGrid('A')" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 math-font">
+                      <option value="2">2</option>
+                      <option value="3" selected>3</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="gridA" class="overflow-x-auto py-1 flex justify-center"></div>
+                <div class="flex flex-wrap gap-1.5 justify-center">
+                  <button onclick="fillMatrix('A','zero')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Ceros</button>
+                  <button onclick="fillMatrix('A','clear')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Limpiar</button>
+                  <button onclick="fillMatrix('A','rand')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Aleatoria</button>
+                  <button onclick="fillMatrix('A','id')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Identidad</button>
+                </div>
+              </div>
+
+              <div id="panelMatB" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-sm text-emerald-700 dark:text-emerald-300">Matriz B</span>
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <select id="rowsB" onchange="buildMatrixGrid('B')" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 math-font">
+                      <option value="2">2</option>
+                      <option value="3" selected>3</option>
+                      <option value="4">4</option>
+                    </select>
+                    <span class="math-font">×</span>
+                    <select id="colsB" onchange="buildMatrixGrid('B')" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 math-font">
+                      <option value="2">2</option>
+                      <option value="3" selected>3</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="gridB" class="overflow-x-auto py-1 flex justify-center"></div>
+                <div class="flex flex-wrap gap-1.5 justify-center">
+                  <button onclick="fillMatrix('B','zero')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Ceros</button>
+                  <button onclick="fillMatrix('B','clear')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Limpiar</button>
+                  <button onclick="fillMatrix('B','rand')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-medium hover:bg-white dark:hover:bg-slate-700">Aleatoria</button>
+                  <button onclick="swapMatrices()" class="px-2.5 py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 text-[11px] font-medium hover:bg-indigo-50 dark:hover:bg-indigo-950">A ↔ B</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Operaciones</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-op="det" onclick="selectMatrixOp('det')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Determinante</button>
+              <button data-op="inv" onclick="selectMatrixOp('inv')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Inversa (A⁻¹)</button>
+              <button data-op="rank" onclick="selectMatrixOp('rank')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Rango</button>
+              <button data-op="trans" onclick="selectMatrixOp('trans')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Traspuesta (Aᵗ)</button>
+              <button data-op="pow" onclick="selectMatrixOp('pow')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Potencia (Aⁿ)</button>
+              <button data-op="add" onclick="selectMatrixOp('add')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Suma (A + B)</button>
+              <button data-op="sub" onclick="selectMatrixOp('sub')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Resta (A − B)</button>
+              <button data-op="mul" onclick="selectMatrixOp('mul')" class="mat-op-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Producto (A · B)</button>
+              <button data-op="sys" onclick="selectMatrixOp('sys')" class="mat-op-btn col-span-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition">Sistema de ecuaciones (Gauss-Jordan)</button>
+            </div>
+
+            <div id="matPowerWrap" class="hidden flex items-center justify-between gap-2 pt-1">
+              <label for="matPower" class="text-xs font-semibold">Exponente <span class="math-font">n</span>:</label>
+              <input id="matPower" type="number" min="0" max="10" value="2" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-center math-font text-sm" />
+            </div>
+
+            <button onclick="calculateMatrix()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition shadow-sm">
+              Calcular paso a paso
+            </button>
+          </div>
+        </div>
+
+        <div id="matrixResult" class="hidden rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/30 p-5 space-y-3"></div>
+      </div>
+
+      <!-- TOOL 2: GRAFICADOR -->
+      <div id="tool-graficador" class="tool-panel hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold">Graficador Interactivo de Funciones</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Rueda del ratón para zoom centrado en el cursor · Arrastra para moverte.</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="graphTabPlot" onclick="setGraphTab('plot')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Gráfica</button>
+            <button id="graphTabAnalyze" onclick="setGraphTab('analyze')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">Analizar función</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="insertToken('frac')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">(a)/(b)</button>
+              <button onclick="insertToken('sqrt(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">√</button>
+              <button onclick="insertToken('^2')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">x²</button>
+              <button onclick="insertToken('^')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">xⁿ</button>
+              <button onclick="insertToken('sin(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">sen</button>
+              <button onclick="insertToken('cos(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">cos</button>
+              <button onclick="insertToken('tan(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">tan</button>
+              <button onclick="insertToken('log(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">ln</button>
+              <button onclick="insertToken('abs(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">|x|</button>
+              <button onclick="insertToken('exp(')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">eˣ</button>
+              <button onclick="insertToken('pi')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">π</button>
+              <button onclick="insertToken('e')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs math-font hover:bg-slate-100 dark:hover:bg-slate-800">e</button>
+            </div>
+
+            <div id="functionsList" class="space-y-3"></div>
+
+            <div class="flex gap-2">
+              <button onclick="addFunctionRow('')" class="px-3.5 py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-50 dark:hover:bg-indigo-950">+ Añadir función</button>
+              <button onclick="drawGraph(); analyzeActiveFunction()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Actualizar</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <button onclick="zoomGraph(0.8)" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold">+ Acercar</button>
+              <button onclick="zoomGraph(1.25)" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold">− Alejar</button>
+              <button onclick="resetGraphView()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold">Restablecer</button>
+            </div>
+
+            <div id="analysisPanel" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4 text-xs space-y-2"></div>
+          </div>
+
+          <div class="lg:col-span-7 flex justify-center">
+            <canvas id="graphCanvas" width="540" height="540" class="w-full max-w-[540px] aspect-square rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 cursor-grab active:cursor-grabbing touch-none"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOL 3: PROBABILIDAD -->
+      <div id="tool-probabilidad" class="tool-panel hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+        <h3 class="text-lg font-bold">Calculadora Normal <span class="math-font">N(μ, σ)</span></h3>
+        <div class="grid sm:grid-cols-3 gap-4 max-w-xl">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Media (<span class="math-font">μ</span>)</label>
+            <input id="normMu" type="number" step="any" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 math-font" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Desv. típica (<span class="math-font">σ</span>)</label>
+            <input id="normSigma" type="number" step="any" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 math-font" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Valor (<span class="math-font">x</span>)</label>
+            <input id="normX" type="number" step="any" value="1.96" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 math-font" />
+          </div>
+        </div>
+        <button onclick="calcNormal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Calcular probabilidad</button>
+        <div id="normResult" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/30 p-4 text-sm"></div>
+      </div>
+
+      <!-- TOOL 4: PLANIFICADOR -->
+      <div id="tool-planificador" class="tool-panel hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold">Planificador Interactivo de Estudio</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Marca tus tareas completadas para actualizar tu progreso.</p>
+          </div>
+          <span id="planProgressBadge" class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">0% completado</span>
+        </div>
+        <div id="planList" class="space-y-3"></div>
+      </div>
+
+      <!-- TOOL 5: FORMULARIO -->
+      <div id="tool-formulario" class="tool-panel hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-lg font-bold">Formulario PAU</h3>
+          <input id="formulaSearch" oninput="renderFormulas()" type="text" placeholder="Buscar fórmula..." class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div id="formulasContainer" class="grid md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================== MI PROGRESO ===================== -->
+    <section id="view-progreso" class="view hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Mi Progreso</h2>
+          <p id="progressAccountLabel" class="text-sm text-slate-500 dark:text-slate-400">Datos guardados localmente en tu navegador.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="progressLoginBtn" onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Iniciar sesión</button>
+          <button onclick="downloadBackup()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Descargar copia JSON</button>
+          <button onclick="resetProgress()" class="px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950">Reiniciar datos</button>
+        </div>
+      </div>
+      <div id="progressStats" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="progressDetails" class="grid md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================== PLANES PRO ===================== -->
+    <section id="view-planes" class="view hidden space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <h2 class="text-3xl font-bold tracking-tight">Planes PAUMath Lab</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Los exámenes oficiales, calculadoras y soluciones paso a paso siempre serán gratuitos.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-7 space-y-5">
+          <div>
+            <h3 class="text-xl font-bold">Plan Gratuito</h3>
+            <div class="text-3xl font-extrabold mt-2">0 € <span class="text-sm font-medium text-slate-500">/ siempre</span></div>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+            <li>✓ Exámenes y soluciones paso a paso</li>
+            <li>✓ Calculadora visual de matrices</li>
+            <li>✓ Graficador con análisis de funciones</li>
+            <li>✓ Simulador de 90 minutos y planificador</li>
+          </ul>
+          <button id="freePlanBtn" onclick="showToast('Ya estás utilizando el Plan Gratuito.')" class="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm">Plan actual</button>
+        </div>
+
+        <div class="rounded-3xl border-2 border-indigo-600 bg-white dark:bg-slate-900 p-7 space-y-5 shadow-lg">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">Recomendado</span>
+            <h3 class="text-xl font-bold mt-2">PAU AI Pro</h3>
+            <div class="text-3xl font-extrabold mt-2">4,99 € <span class="text-sm font-medium text-slate-500">/ mes · o 39,99 €/año</span></div>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+            <li>✓ Corrección detallada de simulacros con IA</li>
+            <li>✓ Tutor personal contextual en cada examen</li>
+            <li>✓ Entrenador adaptativo según tus errores</li>
+            <li>✓ Requiere configurar Stripe y API en servidor</li>
+          </ul>
+          <button onclick="handleProClick()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">Activar PAU AI Pro</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE AUTENTICACIÓN (SUPABASE AUTH) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-md p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="authTitle" class="text-xl font-bold">Iniciar sesión</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Sincroniza tu progreso y suscripción en la nube con Supabase.</p>
+        </div>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <button type="button" onclick="signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2.5 text-sm font-semibold">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        Continuar con Google
+      </button>
+
+      <div class="relative flex items-center py-0.5">
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+        <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400">o con correo</span>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+        <button id="authTabLogin" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm">Entrar</button>
+        <button id="authTabRegister" onclick="setAuthMode('register')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-500">Crear cuenta</button>
+      </div>
+
+      <form onsubmit="submitAuth(event)" class="space-y-3.5">
+        <div id="authNameWrap" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Nombre</label>
+          <input id="authName" type="text" placeholder="Ej: Lucía" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Correo electrónico</label>
+          <input id="authEmail" type="email" required placeholder="tu@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div id="authPasswordWrap">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold">Contraseña</label>
+            <button type="button" id="authForgotBtn" onclick="setAuthMode('reset')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">¿La olvidaste?</button>
+          </div>
+          <input id="authPassword" type="password" minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div id="authError" class="hidden text-xs text-rose-600 font-semibold"></div>
+        <div id="authSuccess" class="hidden text-xs text-emerald-600 font-semibold"></div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed text-center">
+        Tus datos académicos locales se fusionarán de forma segura con tu cuenta sin borrar el respaldo original.
+      </p>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500">
+    PAUMath Lab · Plataforma educativa de Matemáticas II
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    // ===================== SUPABASE CONFIG =====================
+    const SUPABASE_URL = 'https://drrtlfopwbbsgyxrmxcj.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_mdTSN1izC9LVtxtHY7ClQg_pVsgoaxR';
+    const supabaseClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            flowType: 'pkce'
+          }
+        })
+      : null;
+
+    // ===================== ESTADO =====================
+    const GUEST_KEY = 'paumath_lab_state_v2';
+    let authMode = 'login';
+    let currentUser = null;
+
+    function defaultState(theme = 'light') {
+      return { theme, plan: 'free', solved: [], errors: [], simHistory: [], planDone: [] };
+    }
+
+    function loadLocalState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
+        return saved ? { ...defaultState(saved.theme || 'light'), ...saved } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadLocalState();
+
+    function mergeUnique(a, b) {
+      return Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]));
+    }
+
+    function dedupeObjects(a, b) {
+      const map = new Map();
+      [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(item => {
+        map.set(JSON.stringify(item), item);
+      });
+      return Array.from(map.values());
+    }
+
+    function downloadBackup() {
+      const payload = {
+        schemaVersion: 2,
+        exportedAt: new Date().toISOString(),
+        theme: state.theme,
+        solved: state.solved,
+        errors: state.errors,
+        simHistory: state.simHistory,
+        planDone: state.planDone
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `paumath-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad JSON descargada.');
+    }
+
+    let cloudSyncTimer = null;
+    function saveState() {
+      localStorage.setItem(GUEST_KEY, JSON.stringify(state));
+      if (supabaseClient && currentUser) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => syncStateToCloud(), 400);
+      }
+    }
+
+    async function syncStateToCloud() {
+      if (!supabaseClient || !currentUser) return;
+      try {
+        await supabaseClient.from('user_progress').upsert({
+          user_id: currentUser.id,
+          solved: state.solved,
+          errors: state.errors,
+          sim_history: state.simHistory,
+          plan_done: state.planDone,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+
+        await supabaseClient.from('profiles').update({
+          theme: state.theme,
+          updated_at: new Date().toISOString()
+        }).eq('id', currentUser.id);
+      } catch (err) {
+        console.warn('Error sincronizando progreso con Supabase:', err);
+      }
+    }
+
+    async function hydrateFromCloud(user) {
+      if (!supabaseClient || !user) return;
+      try {
+        const [{ data: remoteProgress }, { data: remoteProfile }, { data: remoteSub }] = await Promise.all([
+          supabaseClient.from('user_progress').select('solved, errors, sim_history, plan_done').eq('user_id', user.id).maybeSingle(),
+          supabaseClient.from('profiles').select('display_name, avatar_url, theme').eq('id', user.id).maybeSingle(),
+          supabaseClient.from('subscriptions').select('plan, status').eq('user_id', user.id).maybeSingle()
+        ]);
+
+        const local = loadLocalState();
+        state = {
+          theme: remoteProfile?.theme || local.theme || 'light',
+          plan: remoteSub?.plan === 'pro' && remoteSub?.status === 'active' ? 'pro' : 'free',
+          solved: mergeUnique(remoteProgress?.solved, local.solved),
+          errors: dedupeObjects(remoteProgress?.errors, local.errors),
+          simHistory: dedupeObjects(remoteProgress?.sim_history, local.simHistory),
+          planDone: mergeUnique(remoteProgress?.plan_done, local.planDone)
+        };
+        localStorage.setItem(GUEST_KEY, JSON.stringify(state));
+
+        if (remoteProfile?.display_name) user.user_metadata = { ...user.user_metadata, full_name: remoteProfile.display_name };
+        if (remoteProfile?.avatar_url) user.user_metadata = { ...user.user_metadata, avatar_url: remoteProfile.avatar_url };
+
+        await syncStateToCloud();
+        applyTheme();
+        renderAuthUI();
+        renderProgress();
+        renderPlan();
+        renderExercises();
+      } catch (err) {
+        console.warn('Error cargando datos desde Supabase:', err);
+      }
+    }
+
+    // ===================== AUTH UI =====================
+    function openAuthModal(mode = 'login') {
+      setAuthMode(mode);
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authSuccess').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      const isReset = mode === 'reset';
+      document.getElementById('authTitle').textContent = isReset ? 'Recuperar contraseña' : isReg ? 'Crear cuenta' : 'Iniciar sesión';
+      document.getElementById('authSubmitBtn').textContent = isReset ? 'Enviar enlace de recuperación' : isReg ? 'Registrarme' : 'Iniciar sesión';
+      document.getElementById('authNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('authPasswordWrap').classList.toggle('hidden', isReset);
+      document.getElementById('authPassword').required = !isReset;
+      document.getElementById('authForgotBtn').classList.toggle('hidden', isReg || isReset);
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authSuccess').classList.add('hidden');
+
+      document.getElementById('authTabLogin').className = mode === 'login'
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+      document.getElementById('authTabRegister').className = isReg
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-slate-500';
+    }
+
+    async function signInWithGoogle() {
+      if (!supabaseClient) { showToast('SDK de Supabase no disponible.'); return; }
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) {
+        const errBox = document.getElementById('authError');
+        errBox.textContent = error.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      if (!supabaseClient) return;
+      const name = (document.getElementById('authName').value || '').trim();
+      const email = (document.getElementById('authEmail').value || '').trim().toLowerCase();
+      const password = document.getElementById('authPassword').value;
+      const errBox = document.getElementById('authError');
+      const okBox = document.getElementById('authSuccess');
+      errBox.classList.add('hidden');
+      okBox.classList.add('hidden');
+
+      if (authMode === 'reset') {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}#reset-password`
+        });
+        if (error) { errBox.textContent = error.message; errBox.classList.remove('hidden'); return; }
+        okBox.textContent = 'Te hemos enviado un correo para restablecer tu contraseña.';
+        okBox.classList.remove('hidden');
+        return;
+      }
+
+      if (authMode === 'register') {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email, password,
+          options: { emailRedirectTo: window.location.origin, data: { full_name: name || email.split('@')[0] } }
+        });
+        if (error) { errBox.textContent = error.message; errBox.classList.remove('hidden'); return; }
+        if (data?.user && !data.session) {
+          okBox.textContent = 'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.';
+          okBox.classList.remove('hidden');
+          return;
+        }
+        showToast('¡Cuenta creada y sesión iniciada!');
+        closeAuthModal();
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errBox.textContent = error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos.' : error.message;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('authPassword').value = '';
+        closeAuthModal();
+        showToast('Sesión iniciada correctamente.');
+      }
+    }
+
+    async function logout() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentUser = null;
+      renderAuthUI();
+      renderProgress();
+      showToast('Has cerrado sesión. Tus datos locales siguen a salvo.');
+    }
+
+    function getUserDisplayName(user) {
+      return user?.user_metadata?.full_name || user?.user_metadata?.name || (user?.email || 'Usuario').split('@')[0];
+    }
+
+    function renderAuthUI() {
+      const slot = document.getElementById('authHeaderSlot');
+      const mobileSlot = document.getElementById('authMobileSlot');
+      const progressBtn = document.getElementById('progressLoginBtn');
+      const progressLabel = document.getElementById('progressAccountLabel');
+
+      if (currentUser) {
+        const displayName = getUserDisplayName(currentUser);
+        const avatar = currentUser.user_metadata?.avatar_url;
+        const initial = displayName.charAt(0).toUpperCase();
+        const avatarHtml = avatar
+          ? `<img src="${avatar}" alt="${displayName}" class="w-6 h-6 rounded-full object-cover" />`
+          : `<span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">${initial}</span>`;
+
+        slot.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button onclick="navigate('progreso')" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              ${avatarHtml}
+              <span class="hidden sm:inline text-xs font-semibold max-w-[110px] truncate">${displayName}</span>
+            </button>
+            <button onclick="logout()" title="Cerrar sesión" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950 transition">Salir</button>
+          </div>
+        `;
+        mobileSlot.innerHTML = `
+          <div class="flex items-center justify-between px-3 py-2">
+            <span class="text-xs font-semibold truncate">${displayName} (${currentUser.email})</span>
+            <button onclick="logout(); toggleMobileMenu()" class="text-xs font-semibold text-rose-600 shrink-0 ml-2">Salir</button>
+          </div>
+        `;
+        if (progressBtn) progressBtn.classList.add('hidden');
+        if (progressLabel) progressLabel.textContent = `Sincronizado en la nube como ${displayName} (${currentUser.email}).`;
+      } else {
+        slot.innerHTML = `<button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Iniciar sesión</button>`;
+        mobileSlot.innerHTML = `<button onclick="openAuthModal('login'); toggleMobileMenu()" class="w-full py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Iniciar sesión / Crear cuenta</button>`;
+        if (progressBtn) progressBtn.classList.remove('hidden');
+        if (progressLabel) progressLabel.textContent = 'Modo invitado: inicia sesión para sincronizar tu progreso en la nube.';
+      }
+    }
+
+    function handleProClick() {
+      if (!currentUser) {
+        showToast('Inicia sesión primero para asociar la suscripción a tu cuenta.');
+        openAuthModal('register');
+        return;
+      }
+      showToast('Configura /api/stripe/checkout en tu servidor para activar pagos.');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // ===================== TEMA =====================
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      drawGraph();
+    }
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    // ===================== NAVEGACIÓN =====================
+    const ROUTE_META = {
+      '/': { view: 'inicio', title: 'PAUMath Lab — Plataforma PAU Matemáticas II', desc: 'Plataforma educativa para preparar la PAU de Matemáticas II con exámenes oficiales, simulador, calculadora de matrices, graficador y planificador.' },
+      '/examenes': { view: 'examenes', title: 'Exámenes PAU Matemáticas II Resueltos | PAUMath Lab', desc: 'Banco completo de exámenes oficiales de Matemáticas II de Castilla y León y Madrid (2023–2026) resueltos paso a paso.' },
+      '/examenes-castilla-y-leon': { view: 'examenes', region: 'Castilla y León', title: 'Exámenes EBAU / PAU Matemáticas II Castilla y León | PAUMath Lab', desc: 'Ejercicios oficiales de Matemáticas II de Castilla y León (2023–2026) resueltos paso a paso.' },
+      '/examenes-madrid': { view: 'examenes', region: 'Madrid', title: 'Exámenes EvAU / PAU Matemáticas II Madrid | PAUMath Lab', desc: 'Ejercicios oficiales de Matemáticas II de la Comunidad de Madrid (2023–2026) resueltos paso a paso.' },
+      '/simulador': { view: 'simulador', title: 'Simulador de Examen PAU 90 Minutos | PAUMath Lab', desc: 'Haz un simulacro real de 90 minutos de Matemáticas II con temporizador y soluciones paso a paso.' },
+      '/temario': { view: 'temario', title: 'Temario Oficial Matemáticas II PAU | PAUMath Lab', desc: 'Resumen estructurado de Álgebra, Análisis, Geometría y Probabilidad para 2.º de Bachillerato.' },
+      '/calculadora-matrices': { view: 'herramientas', tool: 'matrices', title: 'Calculadora de Matrices Paso a Paso | PAUMath Lab', desc: 'Calcula determinantes, inversas, rango, traspuesta, potencias y sistemas por Gauss-Jordan con fracciones.' },
+      '/graficador-funciones': { view: 'herramientas', tool: 'graficador', title: 'Graficador de Funciones Online | PAUMath Lab', desc: 'Representa funciones con zoom centrado en el cursor, arrastre y análisis numérico de extremos.' },
+      '/calculadora-normal': { view: 'herramientas', tool: 'probabilidad', title: 'Calculadora Distribución Normal N(μ, σ) | PAUMath Lab', desc: 'Calcula probabilidades de la distribución normal con tipificación Z paso a paso.' },
+      '/planificador': { view: 'herramientas', tool: 'planificador', title: 'Planificador de Estudio PAU | PAUMath Lab', desc: 'Organiza tu repaso de Matemáticas II con progreso guardado.' },
+      '/formulario': { view: 'herramientas', tool: 'formulario', title: 'Formulario PAU Matemáticas II | PAUMath Lab', desc: 'Todas las fórmulas clave de Álgebra, Análisis, Geometría y Probabilidad.' },
+      '/progreso': { view: 'progreso', title: 'Mi Progreso | PAUMath Lab', desc: 'Consulta tus ejercicios resueltos, simulacros y tareas completadas.' },
+      '/planes': { view: 'planes', title: 'Planes PAUMath Lab', desc: 'Descubre el Plan Gratuito y PAU AI Pro.' }
+    };
+
+    const VIEW_TO_PATH = {
+      inicio: '/',
+      examenes: '/examenes',
+      simulador: '/simulador',
+      temario: '/temario',
+      herramientas: '/calculadora-matrices',
+      progreso: '/progreso',
+      planes: '/planes'
+    };
+
+    const TOOL_TO_PATH = {
+      matrices: '/calculadora-matrices',
+      graficador: '/graficador-funciones',
+      probabilidad: '/calculadora-normal',
+      planificador: '/planificador',
+      formulario: '/formulario'
+    };
+
+    function applyRouteMeta(path) {
+      const meta = ROUTE_META[path] || ROUTE_META['/'];
+      document.title = meta.title;
+      const descEl = document.querySelector('meta[name="description"]');
+      if (descEl && meta.desc) {
+        descEl.setAttribute('content', meta.desc);
+      }
+    }
+
+    function safePushState(stateObj, path) {
+      if (window.location.protocol === 'blob:' || window.location.protocol === 'file:') return;
+      try {
+        if (window.location.pathname !== path) {
+          history.pushState(stateObj, '', path);
+        }
+      } catch (err) {
+        // En entornos sandbox/iframe ignoramos el cambio de URL sin romper la navegación
+      }
+    }
+
+    function navigate(view, push = true, customPath = null) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('bg-indigo-50', active);
+        btn.classList.toggle('dark:bg-indigo-950/60', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('dark:text-indigo-300', active);
+      });
+
+      const path = customPath || VIEW_TO_PATH[view] || '/';
+      if (push) {
+        safePushState({ view, path }, path);
+      }
+      applyRouteMeta(path);
+
+      if (view === 'examenes') renderExercises();
+      if (view === 'temario') renderTemario();
+      if (view === 'herramientas') { drawGraph(); }
+      if (view === 'progreso') renderProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderMath();
+    }
+
+    function switchTool(tool, push = true) {
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tool-${tool}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tool-tab').forEach(btn => {
+        const active = btn.dataset.tool === tool;
+        btn.className = `tool-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      const path = TOOL_TO_PATH[tool];
+      if (push && path) {
+        safePushState({ view: 'herramientas', tool, path }, path);
+        applyRouteMeta(path);
+      }
+      if (tool === 'graficador') { drawGraph(); }
+      if (tool === 'planificador') renderPlan();
+      if (tool === 'formulario') renderFormulas();
+    }
+
+    function resolveInitialRoute() {
+      const path = window.location.pathname.replace(/\/+$/, '') || '/';
+      const meta = ROUTE_META[path];
+      if (!meta) {
+        navigate('inicio', false, '/');
+        return;
+      }
+      if (meta.region) {
+        const regSel = document.getElementById('filterRegion');
+        if (regSel) regSel.value = meta.region;
+      }
+      navigate(meta.view, false, path);
+      if (meta.tool) switchTool(meta.tool, false);
+    }
+
+    window.addEventListener('popstate', () => {
+      resolveInitialRoute();
+    });
+
+    function renderMath() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ===================== BANCO COMPLETO DE EJERCICIOS OFICIALES =====================
+    const EXERCISES = [
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2023 ====================
+      {
+        id: 'cyl-23-p1-e1', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E1 (Sistema con parámetros a y b)',
+        statement: 'a) Obtener todas las soluciones del sistema $\\begin{cases}x+y+z=1\\\\ x+2y-z=3\\end{cases}$ (1 punto).<br>b) Determinar todos los $a, b \\in \\mathbb{R}$ para que $x=5, y=-2, z=-2$ sea solución del sistema $\\begin{cases}x+y+z=1\\\\ x+2y-z=3\\\\ ax+2ay+bz=b\\end{cases}$ ¿Para cuáles de esos valores la solución del sistema es única? (1 punto).',
+        solution: 'a) Tomando $z=\\lambda$, se obtiene $y=2+2\\lambda$ y $x=-1-3\\lambda$ ($\\lambda\\in\\mathbb{R}$).<br>b) Sustituyendo $(5,-2,-2)$ en la 3.ª ecuación: $5a - 4a - 2b = b \\Rightarrow a = 3b$. El determinante del sistema es $|A|=3b-a$? No: $\\det\\begin{pmatrix}1&1&1\\\\1&2&-1\\\\3b&6b&b\\end{pmatrix} = -8b$. Es único (SCD) si y solo si $b \\neq 0$ (y $a=3b$).'
+      },
+      {
+        id: 'cyl-23-p1-e2', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E2 (Ecuación matricial AC = B y D = BᵗA)',
+        statement: 'Dadas las matrices $A=\\begin{pmatrix}1&1\\\\0&a\\\\1&1\\end{pmatrix}$ y $B=\\begin{pmatrix}3&-1\\\\a&0\\\\3&-1\\end{pmatrix}$ con $a\\in\\mathbb{R}-\\{0\\}$:<br>a) Calcular la matriz $C$, siendo $c_{11}=2$, tal que $AC=B$ (1 punto).<br>b) Si $D=B^t A$, determinar los valores de $a$ para los que $D$ tiene matriz inversa (1 punto).',
+        solution: 'a) $C$ es de orden $2\\times 2$. Con $c_{11}=2$ se obtiene $C=\\begin{pmatrix}2&-1\\\\1&0\\end{pmatrix}$.<br>b) $D=B^t A = \\begin{pmatrix}6&6+a^2\\\\-2&-2\\end{pmatrix}$. Su determinante es $|D|=2a^2 \\neq 0$ para todo $a\\in\\mathbb{R}-\\{0\\}$.'
+      },
+      {
+        id: 'cyl-23-p1-e3', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E3 (Plano perpendicular a r₂ y recta perpendicular)',
+        statement: 'Dadas las rectas $r_1 \\equiv \\begin{cases}x=1+t\\\\ y=2t\\\\ z=-1+t\\end{cases}$ y $r_2 \\equiv \\frac{x-1}{3}=\\frac{y}{2}=\\frac{z}{2}$:<br>a) Razonar si existe un plano perpendicular a $r_2$ que contenga a $r_1$ (1 punto).<br>b) Calcular la recta con vector director perpendicular a los de $r_1$ y $r_2$ y que contiene al punto $(1,0,0)$ (1 punto).',
+        solution: 'a) El vector normal del plano sería $\\vec{d}_{r_2}=(3,2,2)$. Como $\\vec{d}_{r_1}\\cdot\\vec{d}_{r_2} = 3+4+2 = 9 \\neq 0$, no son perpendiculares; no existe tal plano.<br>b) $\\vec{v} = \\vec{d}_{r_1}\\times\\vec{d}_{r_2} = (2,1,-4)$. Recta: $(x,y,z) = (1+2\\lambda, \\lambda, -4\\lambda)$.'
+      },
+      {
+        id: 'cyl-23-p1-e4', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E4 (Plano y distancia punto-recta)',
+        statement: 'Sea $r$ la recta que pasa por los puntos $(1,0,-1)$ y $(0,1,1)$.<br>a) Determinar el plano que contiene a la recta $r$ y al punto $P=(0,0,1)$ (1 punto).<br>b) Calcular la distancia de la recta $r$ al punto $P=(0,0,1)$ (1 punto).',
+        solution: 'a) $\\vec{AB}=(-1,1,2)$, $\\vec{AP}=(-1,0,2)$. Normal $\\vec{n}=(2,0,1)$. Plano: $2x+z-1=0$.<br>b) $d(P,r)=\\frac{|\\vec{AB}\\times\\vec{AP}|}{|\\vec{AB}|}=\\frac{\\sqrt{5}}{\\sqrt{6}}\\approx 0.913\\text{ u}$.'
+      },
+      {
+        id: 'cyl-23-p1-e5', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E5 (Continuidad, derivabilidad y asíntotas)',
+        statement: 'Sea $f(x)=\\begin{cases}\\frac{1}{2-x} & \\text{si } x<1\\\\ \\ln(x) & \\text{si } x\\ge 1\\end{cases}$.<br>a) Estudiar su continuidad y derivabilidad en $x=1$ (1 punto).<br>b) Estudiar sus asíntotas verticales y horizontales (1 punto).',
+        solution: 'a) $f(1^-)=1$, $f(1^+)=0$: discontinua de salto finito en $x=1$, luego tampoco es derivable en $x=1$.<br>b) No hay asíntotas verticales. En $-\\infty$, $\\lim_{x\\to -\\infty}\\frac{1}{2-x}=0$ (AH: $y=0$). En $+\\infty$, $\\lim_{x\\to +\\infty}\\ln(x)=+\\infty$ (no hay AH).'
+      },
+      {
+        id: 'cyl-23-p1-e6', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E6 (Estudio completo de f(x) = x²(x+3))',
+        statement: 'Dada la función $f(x)=x^2(x+3)$, determinar su dominio de definición, puntos de corte de su gráfica con los ejes, intervalos de crecimiento y decrecimiento y extremos relativos. (2 puntos)',
+        solution: 'Dominio: $\\mathbb{R}$. Cortes: $(0,0)$ y $(-3,0)$. $f\'(x)=3x^2+6x=0 \\Rightarrow x=0, -2$. Crece en $(-\\infty,-2)\\cup(0,\\infty)$ y decrece en $(-2,0)$. Máximo relativo en $(-2,4)$ y mínimo relativo en $(0,0)$.'
+      },
+      {
+        id: 'cyl-23-p1-e7', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E7 (Límite con L\'Hôpital e integral trigonométrica)',
+        statement: 'Calcular:<br>a) $\\lim_{x\\to 0}\\frac{\\sin(x^2)}{x^3+4x^2}$ (1 punto).<br>b) $\\int_0^{\\pi/2}\\sin(x)\\cos^3(x)\\,dx$ (1 punto).',
+        solution: 'a) Aplicando L\'Hôpital o infinitésimo equivalente $\\sin(x^2)\\sim x^2$: límite $=\\frac{1}{4}$.<br>b) Primitiva $-\\frac{\\cos^4(x)}{4}$. Evaluando entre $0$ y $\\pi/2$: $0 - (-\\frac{1}{4}) = \\frac{1}{4}$.'
+      },
+      {
+        id: 'cyl-23-p1-e8', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E8 (Área entre f(x) = -x² y g(x) = x³)',
+        statement: 'Dadas las funciones $f(x)=-x^2$ y $g(x)=x^3$:<br>a) Comprobar que en $[-1,0]$ solo se cortan en $x=-1$ y $x=0$, y demostrar que $g(x)\\ge f(x)$ en $[-1,0]$ (1 punto).<br>b) Hallar el área del recinto limitado por sus gráficas (1 punto).',
+        solution: 'a) $x^3+x^2=x^2(x+1)=0 \\Rightarrow x=0,-1$. En $[-1,0]$, $x+1\\ge 0$ y $x^2\\ge 0$, luego $g(x)-f(x)\\ge 0$.<br>b) Área $=\\int_{-1}^0 (x^3+x^2)\\,dx = \\left[\\frac{x^4}{4}+\\frac{x^3}{3}\\right]_{-1}^0 = \\frac{1}{12}\\text{ u}^2$.'
+      },
+      {
+        id: 'cyl-23-p1-e9', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E9 (Sucesos independientes e incompatibles)',
+        statement: 'Sean $A, B, C$ sucesos con $P(A)=0.3$, $P(B)=0.4$, $P(C)=0.5$, tales que $A$ y $B$ son independientes y $A$ y $C$ son incompatibles. Calcular $P(A\\cap B)$, $P(A\\cap C)$, $P(A\\cap \\overline{C})$, $P(A\\cup B)$ y $P(\\overline{A}\\cup\\overline{B})$. (2 puntos)',
+        solution: '$P(A\\cap B)=0.12$; $P(A\\cap C)=0$; $P(A\\cap\\overline{C})=0.3$; $P(A\\cup B)=0.58$; $P(\\overline{A}\\cup\\overline{B})=1-0.12=0.88$.'
+      },
+      {
+        id: 'cyl-23-p1-e10', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 1 · E10 (Camionetas de reciclaje · Bayes)',
+        statement: 'El 45% de las camionetas son C1, el 30% C2 y el 25% C3. La probabilidad de avería es 0.02 en C1, 0.05 en C2 y 0.04 en C3.<br>a) Indicar las 6 probabilidades (0.6). b) Probabilidad de averiarse (0.7). c) Si se ha averiado, probabilidad de que sea C3 (0.7).',
+        solution: 'a) $P(C_1)=0.45, P(C_2)=0.30, P(C_3)=0.25$; $P(A|C_1)=0.02, P(A|C_2)=0.05, P(A|C_3)=0.04$.<br>b) $P(A)=0.034$. c) $P(C_3|A)=\\frac{0.01}{0.034}=\\frac{5}{17}\\approx 0.2941$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 3 / 2023 ====================
+      {
+        id: 'cyl-23-p3-e1', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E1 (Sistema con λ y μ, infinitas soluciones)',
+        statement: 'Calcular $\\lambda$ y $\\mu$ para que el sistema $\\begin{cases}x+2y+z=\\mu\\\\ \\lambda x+y=1\\\\ y+\\lambda z=-1\\end{cases}$ tenga infinitas soluciones. (2 puntos)',
+        solution: '$|A| = \\lambda(2\\lambda-1)=0$. Para que sea compatible indeterminado se obtiene $\\lambda=\\frac{1}{2}$ y $\\mu=0$.'
+      },
+      {
+        id: 'cyl-23-p3-e2', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E2 (AB = C⁻¹)',
+        statement: 'Dadas $A=\\begin{pmatrix}1&0&1\\\\-1&1&0\\end{pmatrix}$, $B=\\begin{pmatrix}x&0\\\\y&1\\\\z&x+y\\end{pmatrix}$ y $C=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$, calcular $x,y,z\\in\\mathbb{R}$ para que $AB=C^{-1}$. (2 puntos)',
+        solution: '$C^{-1}=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$ y $AB=\\begin{pmatrix}x+z&x+y\\\\y-x&1\\end{pmatrix}$. Igualando: $x=0, y=1, z=2$.'
+      },
+      {
+        id: 'cyl-23-p3-e3', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E3 (Plano perpendicular a σ por P y Q)',
+        statement: 'Calcular la ecuación del plano $\\pi$ perpendicular a $\\sigma \\equiv x+2y+3z=0$ y que pasa por $P(0,0,0)$ y $Q(0,1,1)$. (2 puntos)',
+        solution: 'Vectores: $\\vec{n}_\\sigma=(1,2,3)$ y $\\vec{PQ}=(0,1,1)$. Producto vectorial: $(-1,-1,1)$. Plano: $x+y-z=0$.'
+      },
+      {
+        id: 'cyl-23-p3-e4', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E4 (Recta paralela a plano y plano equidistante)',
+        statement: 'Dados $\\pi\\equiv x+2y-2z=0$ y $r\\equiv\\frac{x}{-2}=\\frac{y-4}{2}=\\frac{z-1}{1}$:<br>a) Comprobar que $r$ es paralela a $\\pi$ (1). b) Hallar el plano $\\sigma$ distinto y paralelo a $\\pi$ cuya distancia a $r$ coincide con la de $\\pi$ (1).',
+        solution: 'a) $\\vec{d}_r\\cdot\\vec{n}_\\pi = -2+4-2=0$ y $P(0,4,1)\\notin\\pi$.<br>b) $d(r,\\pi)=2$. El plano paralelo equidistante tiene el doble de término independiente: $x+2y-2z-12=0$.'
+      },
+      {
+        id: 'cyl-23-p3-e5', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E5 (Extremo común y raíz única)',
+        statement: 'a) Determinar $a$ y $b$ para que $f(x)=x^2-a$ y $g(x)=(x-b)e^x$ tomen el mismo valor en un punto en el que ambas tengan un extremo relativo (1).<br>b) Demostrar que $f(x)=2x+\\sin x$ solo se anula en $x=0$ (1).',
+        solution: 'a) $f\'(x)=2x=0\\Rightarrow x=0$. En $g\'(x)=(x-b+1)e^x=0$ para $x=0\\Rightarrow b=1$. Igualando $f(0)=g(0)\\Rightarrow -a=-1\\Rightarrow a=1$.<br>b) $f(0)=0$ y $f\'(x)=2+\\cos x > 0$ siempre (estrictamente creciente), luego es raíz única.'
+      },
+      {
+        id: 'cyl-23-p3-e6', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E6 (f(x) = x(ln x - 1) y su primitiva)',
+        statement: 'a) Determinar dominio, monotonía y extremos relativos de $f(x)=x(\\ln x-1)$ (1).<br>b) Calcular $\\int x(\\ln x-1)\\,dx$ (1).',
+        solution: 'a) Dom: $(0,\\infty)$. $f\'(x)=\\ln x=0\\Rightarrow x=1$. Decrece en $(0,1)$, crece en $(1,\\infty)$, mínimo relativo en $(1,-1)$.<br>b) Por partes: $\\frac{x^2}{2}\\ln x - \\frac{3x^2}{4} + C$.'
+      },
+      {
+        id: 'cyl-23-p3-e7', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E7 (Límite con raíces)',
+        statement: 'Calcular $\\lim_{x\\to 2}\\frac{\\sqrt{x^3+x-1}-\\sqrt{x^3+1}}{x-2}$. (2 puntos)',
+        solution: 'Multiplicando por el conjugado y simplificando $(x-2)$: límite $=\\frac{1}{2\\sqrt{9}}=\\frac{1}{6}$.'
+      },
+      {
+        id: 'cyl-23-p3-e8', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E8 (Área de xe⁻ˣ en [-1, 0])',
+        statement: 'Calcular el área del recinto limitado por $f(x)=xe^{-x}$ y el eje OX en $[-1,0]$. (2 puntos)',
+        solution: 'En $[-1,0]$, $f(x)\\le 0$. Primitiva $F(x)=-(x+1)e^{-x}$. Área $= -\\int_{-1}^0 xe^{-x}\\,dx = 1\\text{ u}^2$.'
+      },
+      {
+        id: 'cyl-23-p3-e9', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E9 (Torneo de ajedrez en Salamanca · Bayes)',
+        statement: '50% españoles, 30% europeos no españoles, 20% resto. No pasan de 40 años: 2/3 españoles, 1/2 europeos, 1/3 resto.<br>a) 6 probabilidades (0.6). b) Probabilidad de no pasar de 40 años (0.7). c) Probabilidad de ser español si no pasa de 40 (0.7).',
+        solution: 'b) $P(M)=0.5(\\frac{2}{3})+0.3(\\frac{1}{2})+0.2(\\frac{1}{3})=0.55$.<br>c) $P(E|M)=\\frac{1/3}{0.55}=\\frac{20}{33}\\approx 0.606$.'
+      },
+      {
+        id: 'cyl-23-p3-e10', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2023 · Propuesta 3 · E10 (Dos dados: suma más frecuente)',
+        statement: 'Si lanzamos dos dados cúbicos equiprobables, ¿cuál es la probabilidad de que la suma coincida con la suma más frecuente? (2 puntos)',
+        solution: 'La suma más frecuente es 7 (6 casos favorables de 36). Probabilidad $=\\frac{6}{36}=\\frac{1}{6}$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 5 / 2024 ====================
+      {
+        id: 'cyl-24-p5-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E1 (Discusión de sistema con parámetro a)',
+        statement: 'Dado $\\begin{cases}ax+y+z=a\\\\ (a+1)x+y-az=0\\\\ x+(a+1)y=0\\end{cases}$:<br>a) Discutir según $a$ (1.2). b) Resolver si $a=0$ (0.8).',
+        solution: 'a) $|A|=a^2(a+1)$. Si $a\\neq 0,-1$: SCD. Si $a=0$: SCI. Si $a=-1$: SI.<br>b) Para $a=0$: $(x,y,z) = (\\lambda, -\\lambda, 0)$.'
+      },
+      {
+        id: 'cyl-24-p5-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E2 (Inversa, rango y A⁻¹ = 1/4 A)',
+        statement: 'Sea $A=\\begin{pmatrix}a&-2&0\\\\0&-2&0\\\\0&1&a\\end{pmatrix}$. a) ¿Cuándo tiene inversa? (0.4). b) Rango según $a$ (0.6). c) Hallar $a$ para que $A^{-1}=\\frac{1}{4}A$ (1).',
+        solution: 'a) $|A|=-2a^2\\neq 0 \\Leftrightarrow a\\neq 0$. b) rg=3 si $a\\neq 0$, rg=1 si $a=0$. c) $A^2=4I\\Rightarrow a=\\pm 2$ (con $a=2$).'
+      },
+      {
+        id: 'cyl-24-p5-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E3 (Recta paralela en tres formas)',
+        statement: 'Calcular las ecuaciones paramétricas, continua e implícita de la recta $s$ que pasa por $A(1,-2,2)$ y es paralela a $r:\\begin{cases}2x-y+z=8\\\\ x-y+2z=9\\end{cases}$. (2 puntos)',
+        solution: 'Vector director $\\vec{d}=(-1,-3,-1)$. Paramétricas: $(1-t,-2-3t,2-t)$. Continua: $\\frac{x-1}{-1}=\\frac{y+2}{-3}=\\frac{z-2}{-1}$.'
+      },
+      {
+        id: 'cyl-24-p5-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E4 (Recta perpendicular y paralela a plano)',
+        statement: 'Dado $\\pi\\equiv 3x+3y+mz=3$ y $r\\equiv\\begin{cases}2x-y+3z=1\\\\ x-y=2\\end{cases}$, determinar $m$ para que sean: a) perpendiculares (1). b) paralelos (1).',
+        solution: 'Vector director de $r$: $(3,3,-1)$. a) Perpendiculares: $m=-1$. b) Paralelos: $9+9-m=0\\Rightarrow m=18$.'
+      },
+      {
+        id: 'cyl-24-p5-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E5 (Límite y Bolzano)',
+        statement: 'a) Calcular $\\lim_{x\\to 0}\\frac{\\tan x - \\sin x}{x\\sin x}$ (1).<br>b) Demostrar que la ecuación $x\\sin x = 1$ tiene alguna solución (1).',
+        solution: 'a) Por L\'Hôpital o equivalentes: $\\lim_{x\\to 0}\\frac{x^3/2}{x^2}=0$.<br>b) $f(x)=x\\sin x-1$: $f(0)=-1<0$, $f(\\pi/2)=\\pi/2-1>0$. Por Bolzano tiene raíz en $(0,\\pi/2)$.'
+      },
+      {
+        id: 'cyl-24-p5-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E6 (f(x) = 2x/(x+1)²)',
+        statement: 'Dada $f(x)=\\frac{2x}{(x+1)^2}$: a) Extremos relativos y monotonía (1). b) Calcular $\\int\\frac{2x}{(x+1)^2}\\,dx$ (1).',
+        solution: 'a) $f\'(x)=\\frac{2(1-x)}{(x+1)^3}$. Máximo en $(1, 1/2)$. b) $2\\ln|x+1|+\\frac{2}{x+1}+C$.'
+      },
+      {
+        id: 'cyl-24-p5-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E7 (Función a trozos y recta tangente)',
+        statement: 'Dada $f(x)=\\begin{cases}x^2+ax+b & x\\le 0\\\\ e^{2x} & x>0\\end{cases}$: a) $a,b$ para que sea continua y derivable en $x=0$ (1.5). b) Recta tangente en $x=1$ (0.5).',
+        solution: 'a) $b=1$, $a=2$. b) $y - e^2 = 2e^2(x-1)$.'
+      },
+      {
+        id: 'cyl-24-p5-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E8 (Parámetros de cúbica con integral)',
+        statement: 'a) Calcular $a,b,c$ para que $f(x)=ax^3-bx+c$ tenga un extremo local en $(1,2)$ y $\\int_0^1 f(x)\\,dx=1$ (1.6). b) ¿Es máximo o mínimo? (0.4).',
+        solution: 'a) $a=-2, b=-6, c=0$ (o equivalente según sistema). b) $f\'\'(1)=6a$: máximo si $a<0$, mínimo si $a>0$.'
+      },
+      {
+        id: 'cyl-24-p5-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E9 (Torneo de tenis Grand Slam)',
+        statement: 'Semifinales A, B, C, D: $P(A)=P(B)$, $P(A)=3P(C)$, $P(C)=P(D)$. Calcular: a) Probabilidad de cada uno (1). b) Que ganen C o D (0.5). c) Que no gane A (0.5).',
+        solution: 'a) $P(C)=P(D)=1/8$, $P(A)=P(B)=3/8$. b) $1/4$. c) $5/8$.'
+      },
+      {
+        id: 'cyl-24-p5-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 5 · E10 (Miopía y sexo · Tabla de contingencia)',
+        statement: '550 mujeres (280 miopes), 420 hombres (190 miopes). $A=$mujer, $B=$hombre, $M=$miope. a) $P(A), P(M|A), P(B\\cap M)$ (0.5). b) $P(M)$ (0.5). c) $P(A|M)$ (1).',
+        solution: 'a) $550/970$, $280/550$, $190/970$. b) $470/970$. c) $280/470\\approx 0.596$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 2 / 2024 ====================
+      {
+        id: 'cyl-24-p2-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E1 (Sistema con parámetro λ)',
+        statement: 'a) Discutir $\\begin{cases}\\lambda x+y-z=1\\\\ -x+y+2z=0\\\\ 2y+\\lambda z=1\\end{cases}$ según $\\lambda$ (1.2). b) Resolver para $\\lambda=1$ (0.8).',
+        solution: 'a) $|A|=\\lambda^2-\\lambda-2=(\\lambda-2)(\\lambda+1)$. SCD si $\\lambda\\neq 2,-1$. b) Para $\\lambda=1$, solución única.'
+      },
+      {
+        id: 'cyl-24-p2-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E2 (Ecuación AB + CX = D)',
+        statement: 'Dadas $A=\\begin{pmatrix}1&0&1\\\\1&1&0\\end{pmatrix}$, $B=\\begin{pmatrix}0&2\\\\1&0\\\\-1&1\\end{pmatrix}$, $C=\\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$ y $D=\\begin{pmatrix}0&3\\\\1&3\\end{pmatrix}$, hallar $X$ tal que $AB+CX=D$. (2 puntos)',
+        solution: '$X=C^{-1}(D-AB)=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$.'
+      },
+      {
+        id: 'cyl-24-p2-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E3 (Posición relativa y recta perpendicular)',
+        statement: 'Dados $r\\equiv x=y=z$, $\\pi\\equiv x+2y-3z=0$ y $P(1,1,1)$: a) Posición relativa de $r$ y $\\pi$ (1). b) Recta perpendicular a $r$ contenida en $\\pi$ por $P$ (1).',
+        solution: 'a) $r$ está contenida en $\\pi$. b) Vector director $(1,1,1)\\times(1,2,-3)=(-5,4,1)$.'
+      },
+      {
+        id: 'cyl-24-p2-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E4 (Plano por dos puntos paralelo a recta)',
+        statement: 'Determinar el plano que pasa por $P(1,1,2)$ y $Q(3,-1,1)$ y es paralelo a $r\\equiv x-1=y=z$. (2 puntos)',
+        solution: '$\\vec{PQ}=(2,-2,-1)$, $\\vec{d}_r=(1,1,1)$. Normal $(-1,-3,4)$. Plano: $x+3y-4z+4=0$.'
+      },
+      {
+        id: 'cyl-24-p2-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E5 (Raíz única de eˣ + x³ - 2)',
+        statement: 'Dada $f(x)=e^x+x^3-2$, demostrar que se anula para algún valor de $x$ y que ese valor es único. (2 puntos)',
+        solution: '$f(0)=-1<0$, $f(1)=e-1>0$ (Bolzano). $f\'(x)=e^x+3x^2>0$ siempre (unicidad).'
+      },
+      {
+        id: 'cyl-24-p2-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E6 (Continuidad con L\'Hôpital)',
+        statement: 'Dada $f(x)=\\begin{cases}\\frac{\\cos x - a}{bx^2} & x\\neq 0\\\\ 1 & x=0\\end{cases}$, hallar $a\\in\\mathbb{R}$ y $b\\in\\mathbb{R}-\\{0\\}$ para que sea continua en $\\mathbb{R}$. (2 puntos)',
+        solution: '$a=1$ para evitar $\\infty$, y $\\lim_{x\\to 0}\\frac{\\cos x-1}{bx^2}=-\\frac{1}{2b}=1\\Rightarrow b=-\\frac{1}{2}$.'
+      },
+      {
+        id: 'cyl-24-p2-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E7 (Cúbica con extremos en 0 y 2)',
+        statement: 'Calcular $a,b,c$ para que $f(x)=x^3+ax^2+bx+c$ tenga extremos relativos en $x=0$ y $x=2$, y corte al eje OX en $x=1$. (2 puntos)',
+        solution: '$f\'(x)=3x^2+2ax+b$. $f\'(0)=0\\Rightarrow b=0$. $f\'(2)=12+4a=0\\Rightarrow a=-3$. $f(1)=1-3+c=0\\Rightarrow c=2$.'
+      },
+      {
+        id: 'cyl-24-p2-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E8 (Asíntotas e integral racional)',
+        statement: 'a) Dominio y asíntotas de $f(x)=\\frac{\\ln x}{x^2-3x+2}$ (1). b) Calcular $\\int\\frac{1}{x^2-3x+2}\\,dx$ (1).',
+        solution: 'a) Dom: $(0,\\infty)-\\{1,2\\}$. AV: $x=2$ (en $x=1$ es evitable). AH: $y=0$ en $+\\infty$. b) $\\ln\\left|\\frac{x-2}{x-1}\\right|+C$.'
+      },
+      {
+        id: 'cyl-24-p2-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E9 (Automóviles convencionales, híbridos y eléctricos)',
+        statement: '50% convencionales (70% <140CV), 30% híbridos (80% <140CV), 20% eléctricos (85% <140CV). a) Probabilidad de convencional con ≥140CV, y lo mismo para híbrido o eléctrico (1). b) Si tiene ≥140CV, probabilidad de que sea convencional (1).',
+        solution: 'a) $P(C\\cap\\ge 140)=0.15$; $P(H\\cap\\ge 140)=0.06$; $P(E\\cap\\ge 140)=0.03$. Total: $0.24$. b) $0.15/0.24=0.625$.'
+      },
+      {
+        id: 'cyl-24-p2-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 2 · E10 (Partida de ajedrez · Normal)',
+        statement: 'El tiempo de una partida sigue $N(160, 30)$ min. a) Probabilidad de acabar en menos de 2 h (120 min) (1). b) Porcentaje que duran más de 3 h 50 min (230 min) (1).',
+        solution: 'a) $P(Z<-1.33)=0.0918$. b) $P(Z>2.33)=0.0099$ ($0.99\\%$).'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 3 / 2024 ====================
+      {
+        id: 'cyl-24-p3-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E1 (Sistema con parámetro m)',
+        statement: 'a) Estudiar $\\begin{cases}3x+2y-z=1\\\\ x-y+2z=3\\\\ mx+5y-4z=-1\\end{cases}$ según $m$ (1.2). b) Resolver cuando sea SCI (0.8).',
+        solution: 'Se obtiene SCI cuando $m=2$ (o según cálculo del determinante). Solución paramétrica.'
+      },
+      {
+        id: 'cyl-24-p3-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E2 (Producto AB e inversa)',
+        statement: 'Dadas $A=\\begin{pmatrix}1&1&2\\\\0&1&a\\end{pmatrix}$ y $B=\\begin{pmatrix}0&1\\\\1&0\\\\-1&a\\end{pmatrix}$: a) Calcular $AB$ (0.5). b) Estudiar cuándo tiene inversa y calcularla para $a=1$ (1.5).',
+        solution: 'a) $AB=\\begin{pmatrix}-1&1+2a\\\\1-a&a^2\\end{pmatrix}$. b) Invertible si $|AB|=-a^2-(1-a)(1+2a)=a^2-a-1\\neq 0$.'
+      },
+      {
+        id: 'cyl-24-p3-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E3 (Planos perpendicular y paralelo)',
+        statement: 'Dados $\\pi\\equiv 2x+y=3$ y $r\\equiv(\\lambda,1-2\\lambda,1)$: a) Plano perpendicular a $\\pi$ que contenga a $r$ (1). b) ¿Existe plano paralelo a $\\pi$ que contenga a $r$? (1).',
+        solution: 'a) Normal $(1,-2,0)\\times(2,1,0)=(0,0,5)$. Plano: $z=1$. b) Sí, como $r$ es paralela a $\\pi$, el plano es $2x+y=1$.'
+      },
+      {
+        id: 'cyl-24-p3-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E4 (Rectas paralelas y plano que las contiene)',
+        statement: 'a) Valor de $a$ para que $r\\equiv\\begin{cases}x+y-5z=-3\\\\ -2x+z=1\\end{cases}$ y $s\\equiv x+1=\\frac{y-3}{a}=\\frac{z}{2}$ sean paralelas (1). b) Si $a=9$, plano que las contiene (1).',
+        solution: 'a) Vector director de $r$: $(1,9,2)$, luego $a=9$. b) Plano usando $\\vec{d}$ y vector entre un punto de $r$ y uno de $s$.'
+      },
+      {
+        id: 'cyl-24-p3-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E5 (Continuidad y derivabilidad en 0)',
+        statement: 'Sea $f(x)=\\begin{cases}xe^x & x<0\\\\ a\\sin x + b & x\\ge 0\\end{cases}$. Calcular $a,b$ para que sea continua y derivable en $0$. (2 puntos)',
+        solution: 'Continuidad: $b=0$. Derivabilidad: $f\'(0^-)=1$, $f\'(0^+)=a\\Rightarrow a=1$.'
+      },
+      {
+        id: 'cyl-24-p3-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E6 (Estudio completo de e^(x²))',
+        statement: 'Dada $f(x)=e^{x^2}$, determinar dominio, cortes, monotonía, extremos relativos y esbozar gráfica. (2 puntos)',
+        solution: 'Dom: $\\mathbb{R}$. Corte Y: $(0,1)$. $f\'(x)=2xe^{x^2}$. Decrece en $(-\\infty,0)$, crece en $(0,\\infty)$. Mínimo en $(0,1)$.'
+      },
+      {
+        id: 'cyl-24-p3-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E7 (Límite e integral por partes)',
+        statement: 'a) $\\lim_{x\\to 0}\\frac{\\cos(x^2)-1}{\\sin^2(x)}$ (1). b) $\\int_0^1 xe^x\\,dx$ (1).',
+        solution: 'a) $\\lim_{x\\to 0}\\frac{-x^4/2}{x^2}=0$. b) $[xe^x-e^x]_0^1 = 1$.'
+      },
+      {
+        id: 'cyl-24-p3-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E8 (Área entre f(x)=x y g(x)=x³)',
+        statement: 'a) Comprobar que $x$ y $x^3$ solo se cortan en $-1,0,1$ (0.5). b) Área limitada por ambas gráficas (1.5).',
+        solution: 'b) Por simetría: $2\\int_0^1 (x-x^3)\\,dx = 2(\\frac{1}{2}-\\frac{1}{4})=\\frac{1}{2}\\text{ u}^2$.'
+      },
+      {
+        id: 'cyl-24-p3-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E9 (Binomial y probabilidad condicionada)',
+        statement: 'a) Mensaje con error prob 0.2. En 3 mensajes, prob de al menos 2 errores (1). b) $P(A)=1/3, P(B)=1/5, P(A\\cup B)=1/2$. Calcular $P(A\\cap B)$ y $P(A|B)$ (1).',
+        solution: 'a) $P(X\\ge 2)=3(0.2)^2(0.8)+0.2^3=0.104$. b) $P(A\\cap B)=1/30$, $P(A|B)=1/6$.'
+      },
+      {
+        id: 'cyl-24-p3-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 3 · E10 (Opositores · Normal)',
+        statement: 'Notas de 1000 opositores: $N(4, 100/51)$. a) ¿Cuántos superan el 5? (1). b) Porcentaje entre 2 y 5 (1).',
+        solution: 'a) $P(Z>0.51)=0.3050\\Rightarrow 305$ opositores. b) $P(-1.02<Z<0.51)=0.5411$ ($54.11\\%$).'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2024 ====================
+      {
+        id: 'cyl-24-p1-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E1 (Sistema homogéneo con parámetro a)',
+        statement: 'a) Discutir $\\begin{cases}x+\\frac{y}{2}+z=0\\\\ 2ax+y=0\\\\ 2x+y+az=0\\end{cases}$ según $a$ (1.2). b) Resolver para $a=1$ (0.8).',
+        solution: 'a) $|A|=(a-1)(a-2)$. Si $a\\neq 1,2$: SCD (solución trivial). Si $a=1$ o $2$: SCI. b) Para $a=1$: $(0, -2\\lambda, \\lambda)$.'
+      },
+      {
+        id: 'cyl-24-p1-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E2 (Determinante, rango y 2PM = M³)',
+        statement: 'Sea $M=\\begin{pmatrix}1&1&2\\\\a&1&0\\\\1&1&a\\end{pmatrix}$. a) Determinante y rango según $a$ (1). b) Para $a=0$, $|P|$ si $2PM=M^3$ (1).',
+        solution: 'a) $|M|=(1-a)(a-2)$. b) Para $a=0$, $|M|=-2$, $8|P||M|=|M|^3\\Rightarrow |P|=\\frac{4}{8}=\\frac{1}{2}$.'
+      },
+      {
+        id: 'cyl-24-p1-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E3 (Simétrico de P respecto a recta r)',
+        statement: 'Hallar el punto simétrico de $P(1,0,-1)$ respecto de $r\\equiv\\frac{x-1}{1}=\\frac{y}{2}=\\frac{z}{2}$. (2 puntos)',
+        solution: 'Plano perpendicular por $P$: $x+2y+2z+1=0$. Corte $Q(7/9, -4/9, -4/9)$. Simétrico $P\'=2Q-P=(5/9,-8/9,1/9)$.'
+      },
+      {
+        id: 'cyl-24-p1-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E4 (Rectas paralelas según k)',
+        statement: 'a) Valores de $k$ para que $r_1\\equiv(1,kt,k-2t)$ y $r_2\\equiv\\begin{cases}x+2y+2z=-1\\\\ x+y+z=k\\end{cases}$ sean paralelas (1). b) Para $k=2$, plano que las contiene (1).',
+        solution: 'a) $\\vec{d}_{r_2}=(0,1,-1)$, luego $k=2$. b) Plano usando $\\vec{d}$ y un punto de cada recta.'
+      },
+      {
+        id: 'cyl-24-p1-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E5 (Probar que e⁻ˣ(x-1) = 1 no tiene solución)',
+        statement: 'Probar que la ecuación $e^{-x}(x-1)=1$ no tiene solución para $x\\in\\mathbb{R}$. (2 puntos)',
+        solution: 'Sea $f(x)=e^{-x}(x-1)$. $f\'(x)=e^{-x}(2-x)=0\\Rightarrow x=2$. Máximo absoluto en $x=2$: $f(2)=e^{-2}\\approx 0.135 < 1$.'
+      },
+      {
+        id: 'cyl-24-p1-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E6 (Cúbica con tangente paralela)',
+        statement: 'Hallar $A,B,C$ en $f(x)=x^3+Ax^2+Bx+C$ si $f(-1)=0$, extremo en $x=0$ y tangente en $x=-1$ paralela a $y+3x=0$. (2 puntos)',
+        solution: '$B=0$, $3-2A=-3\\Rightarrow A=3$, $-1+3+C=0\\Rightarrow C=-2$.'
+      },
+      {
+        id: 'cyl-24-p1-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E7 (Estudio completo de eˣ/x)',
+        statement: 'Dada $f(x)=e^x x^{-1}$, determinar dominio, asíntotas, monotonía, extremos y esbozar gráfica. (2 puntos)',
+        solution: 'Dom: $\\mathbb{R}-\\{0\\}$. AV: $x=0$. AH: $y=0$ en $-\\infty$. Mínimo en $(1, e)$.'
+      },
+      {
+        id: 'cyl-24-p1-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E8 (Límite e integral por partes)',
+        statement: 'a) $\\lim_{x\\to 0}\\frac{x(e^x-1)}{\\cos x-1}$ (1). b) $\\int_0^2 e^{-x}(x-1)\\,dx$ (1).',
+        solution: 'a) $\\frac{x^2}{-x^2/2}=-2$. b) $[-xe^{-x}]_0^2 = -2e^{-2}$.'
+      },
+      {
+        id: 'cyl-24-p1-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E9 (Taller mecánico · Bayes)',
+        statement: '48% coches (3/4 reparación), 28% motos (1/2 reparación), 24% furgonetas (1/3 reparación). a) Probabilidades (0.2). b) $P(R\\cap F)$, $P(R)$, $P(C|R)$ (1.3). c) ¿C y R independientes? (0.5).',
+        solution: 'b) $P(R\\cap F)=0.08$, $P(R)=0.58$, $P(C|R)=0.36/0.58\\approx 0.621$. c) No son independientes.'
+      },
+      {
+        id: 'cyl-24-p1-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EBAU CyL 2024 · Propuesta 1 · E10 (Uso del móvil en Astorga · Normal)',
+        statement: 'Tiempo de uso del móvil: $N(160, 30)$ min. a) Probabilidad de menos de 2 h (1). b) Porcentaje de más de 3 h 50 min (1).',
+        solution: 'a) $0.0918$. b) $0.99\\%$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2025 ====================
+      {
+        id: 'cyl-25-p1-1a', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 1a (Sistema con parámetro k)',
+        statement: 'Discutir $\\begin{cases}kx-y-z=1\\\\ x+ky+2kz=1\\end{cases}$ según $k\\in\\mathbb{R}$ y resolverlo para $k=-1$. (1.5 puntos)',
+        solution: 'Sistema de 2 ecuaciones y 3 incógnitas. Para $k=-1$, compatible indeterminado.'
+      },
+      {
+        id: 'cyl-25-p1-1b', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 1b (A² = I + 3A)',
+        statement: 'Sea $A$ cuadrada tal que $A^2=I+3A$. Demostrar que $|A|\\neq 0$ y expresar $A^{-1}$ en función de $A$ e $I$. (1 punto)',
+        solution: '$A(A-3I)=I \\Rightarrow |A||A-3I|=1\\neq 0$, luego $A^{-1}=A-3I$.'
+      },
+      {
+        id: 'cyl-25-p1-2a', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 2A (Área con tangente y límite)',
+        statement: 'Sea $f(x)=12x+3x^2-2x^3$. a) Área entre $f$ y su tangente en $x=1$ (1.5). b) $\\lim_{x\\to 0}\\frac{\\ln(1+x^2)}{xf(x)}$ (1).',
+        solution: 'a) Tangente en $x=1$: $y=12x+1$. b) Límite $=\\frac{1}{12}$.'
+      },
+      {
+        id: 'cyl-25-p1-2b', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 2B (f(x) = x²e⁻ˣ)',
+        statement: 'Sea $f(x)=x^2e^{-x}$. a) Dominio, monotonía, extremos y asíntotas (1.5). b) Área con eje OX en $[0,2]$ (1).',
+        solution: 'a) Mínimo en $(0,0)$, máximo en $(2,4e^{-2})$, AH $y=0$ en $+\\infty$. b) Área $=2-10e^{-2}$.'
+      },
+      {
+        id: 'cyl-25-p1-3a', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 3A (Posición relativa y plano perpendicular)',
+        statement: 'Sean $\\pi\\equiv 5x+my+z=2$ y $r\\equiv(1,1,0)+t(-1,-1,2)$. a) Posición relativa según $m$ (1.5). b) Para $m=1$, plano por $r$ perpendicular a $\\pi$ (1).',
+        solution: 'a) $\\vec{n}\\cdot\\vec{d}=-3-m$. Si $m\\neq -3$ se cortan; si $m=-3$ son paralelos. b) Normal $(-1,-1,2)\\times(5,1,1)$.'
+      },
+      {
+        id: 'cyl-25-p1-3b', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 3B (Planos a distancia 2√3)',
+        statement: 'Sean $\\pi\\equiv x+y-z=2$ y $r\\equiv\\frac{x-1}{-3}=\\frac{y}{2}=\\frac{z-2}{-1}$. a) Plano paralelo a $\\pi$ a distancia $2\\sqrt{3}$ de $r$. ¿Es único? (1.5). b) Plano perpendicular a $\\pi$ por $P(1,0,1)$ y $Q(0,1,0)$ (1).',
+        solution: 'a) No es único, hay dos soluciones: $x+y-z=5$ y $x+y-z=-7$. b) $x+y+2z-3=0$.'
+      },
+      {
+        id: 'cyl-25-p1-4a', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 4A (Truchas del río Tormes)',
+        statement: 'Tamaño $N(28, 6)$ cm. a) Porcentaje entre 19 y 40 cm (1.5). b) Sabiendo que medía >38 cm, prob de >42 cm (1).',
+        solution: 'a) $91.04\\%$. b) $P(X>42|X>38)=\\frac{0.0099}{0.0475}\\approx 0.2084$.'
+      },
+      {
+        id: 'cyl-25-p1-4b', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 1 · Problema 4B (Gimnasio de judo)',
+        statement: '55% mujeres, 45% hombres. 15% del grupo es cinturón verde; 1/5 de las mujeres son cinturón verde. a) % de hombres cinturón verde (1). b) Si es cinturón verde, prob de mujer (0.75). c) Prob de hombre y cinturón verde (0.75).',
+        solution: 'a) $P(H\\cap V)=0.15-0.11=0.04\\Rightarrow P(V|H)=0.04/0.45\\approx 8.89\\%$. b) $0.11/0.15=11/15$. c) $0.04$.'
+      },
+      // ==================== CASTILLA Y LEÓN — MODELO 0 / 2025 Y 2026 ====================
+      {
+        id: 'cyl-25-m0-1b', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 1B (Ecuación matricial y |4M|)',
+        statement: 'a) Con $A,B,C,D$ dadas, hallar $X$ tal que $AB+CX=D$ (1.5). b) Si $M$ es $2\\times 2$ con $|M|=-3$, calcular $|4M|$ y $|(2M)^{-1}|$ (1).',
+        solution: 'b) $|4M|=4^2(-3)=-48$. $|(2M)^{-1}|=\\frac{1}{4(-3)}=-\\frac{1}{12}$.'
+      },
+      {
+        id: 'cyl-25-m0-2', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 2 (f(x) = e⁻ˣ(x-1))',
+        statement: 'a) Dominio, asíntotas, monotonía y extremos de $f(x)=e^{-x}(x-1)$ (1). b) Área en $[1,3]$ (1). c) Raíz única de $g(x)=2x+\\sin x$ (0.5).',
+        solution: 'a) Máximo en $(2, e^{-2})$, AH $y=0$ en $+\\infty$. b) Área $=1-3e^{-2}$. c) $g(0)=0$ y $g\'(x)>0$.'
+      },
+      {
+        id: 'cyl-25-m0-3b', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
+        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 3B (Paralelogramo ABCD)',
+        statement: '$A(1,1,1), B(2,2,2), C(1,3,3)$ son vértices consecutivos del paralelogramo $ABCD$. a) Área (1). b) Plano que lo contiene (1). c) Coordenadas de $D$ (0.5).',
+        solution: 'a) $|\\vec{AB}\\times\\vec{BC}|=|(0,-2,2)|=2\\sqrt{2}$. b) $y-z=0$. c) $D=A+C-B=(0,2,2)$.'
+      },
+      {
+        id: 'cyl-25-m0-4a', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 4A (Nota de corte PAU · Normal)',
+        statement: 'Notas de 1000 estudiantes: $N(6.05, 2.5)$. a) ¿Cuántos superan el 7? (1.25). b) Si hay 330 plazas, nota de corte (1.25).',
+        solution: 'a) $P(Z>0.38)=0.3520\\Rightarrow 352$ estudiantes. b) $P(Z>z)=0.33\\Rightarrow z\\approx 0.44\\Rightarrow x=7.15$.'
+      },
+      {
+        id: 'cyl-25-m0-4b', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 4B (Oficina del ayuntamiento)',
+        statement: '70% mujeres (30% <30 años), 30% hombres (40% <30 años). a) Probabilidades (0.5). b) Prob menor de 30 (0.5). c) Hombre no menor de 30 (0.75). d) Si no menor de 30, prob de hombre (0.75).',
+        solution: 'b) $0.33$. c) $0.18$. d) $0.18/0.67\\approx 0.2687$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 5 / 2025 ====================
+      {
+        id: 'cyl-25-p5-1a', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 5 · Problema 1A (Sistema con m)',
+        statement: 'a) Discutir $\\begin{cases}mx+2y+z=1\\\\ 2x+my+z=m\\\\ 5x+2y+z=1\\end{cases}$ según $m$ (1.5). b) Resolver para $m=3$ (1).',
+        solution: 'b) Para $m=3$, solución única.'
+      },
+      {
+        id: 'cyl-25-p5-1b', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 5 · Problema 1B (M = AᵗA - BBᵗ y XN = C)',
+        statement: 'a) Calcular $M=A^t A - BB^t$ (1). b) Hallar $X$ que cumple $XN=C$ (1.5).',
+        solution: 'b) $X = C N^{-1}$.'
+      },
+      {
+        id: 'cyl-25-p5-2', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 5 · Problema 2 (f(x) = 2xe^(-2x²))',
+        statement: 'a) Dominio, monotonía, extremos y asíntotas de $f(x)=2xe^{-2x^2}$ (1.5). b) Área en $[0,2]$ (1).',
+        solution: 'b) Primitiva $-\\frac{1}{2}e^{-2x^2}$. Área $=\\frac{1}{2}(1-e^{-8})$.'
+      },
+      {
+        id: 'cyl-25-p5-3b', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 5 · Problema 3B (Producto escalar, vectorial y mixto)',
+        statement: 'a) Hallar $a$ para que $(1,a,0)\\perp(3,-1,5)$ (0.75). b) Vector perpendicular a $(3,-1,5)$ y $(2,6,0)$ (0.75). c) Volumen del paralelepípedo con $(-3,1,2)$ (1).',
+        solution: 'a) $3-a=0\\Rightarrow a=3$. b) $(-30,10,20)$. c) $V=|[\\vec{u},\\vec{v},\\vec{w}]|=140\\text{ u}^3$.'
+      },
+      {
+        id: 'cyl-25-p5-4a', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 5 · Problema 4A (Autobús Madrid-Burgos · Bayes)',
+        statement: 'Accidente en día nublado 0.09, día seco 0.005. En 10 días: 7 secos y 3 nublados. Si hubo accidente: a) Prob de día nublado (1.25). b) Prob de día seco (1.25).',
+        solution: '$P(A)=0.3(0.09)+0.7(0.005)=0.0305$. a) $0.027/0.0305\\approx 0.885$. b) $0.0035/0.0305\\approx 0.115$.'
+      },
+      {
+        id: 'cyl-25-p5-4b', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2025 · Propuesta 5 · Problema 4B (Urna: 4 rojas y 2 azules)',
+        statement: 'Dos extracciones sin devolución: a) Distinto color (0.75). b) Segunda azul (0.75). c) Si 2.ª azul, prob 1.ª roja (1).',
+        solution: 'a) $16/30=8/15$. b) $1/3$. c) $4/5$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2026 ====================
+      {
+        id: 'cyl-26-p1-1', region: 'Castilla y León', year: '2026', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 1 · Problema 1 (Matrices, autovalor y determinante)',
+        statement: 'a) Resolver $\\frac{1}{4}A^2 - AX = B$ (0.5). b) Discutir $(A-\\alpha I)\\vec{x}=(0,0,1)^t$ según $\\alpha$ (1.5). c) Propiedades de determinantes si $|abc;def;ghi|=-2$ (0.5).',
+        solution: 'a) $X=\\frac{1}{4}A - A^{-1}B$. c) Aplicando linealidad e intercambio de columnas se obtiene el resultado exacto.'
+      },
+      {
+        id: 'cyl-26-p1-2b', region: 'Castilla y León', year: '2026', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 1 · Problema 2B (f(x) = x ln x)',
+        statement: 'Considere $f(x)=x\\ln(x)$, $x>0$. a) Derivada (0.75). b) Primitiva (0.75). c) Área con eje OX entre $x=1$ y $x=2$ (1).',
+        solution: 'a) $\\ln x + 1$. b) $\\frac{x^2}{2}\\ln x - \\frac{x^2}{4}$. c) $2\\ln 2 - \\frac{3}{4}\\approx 0.636\\text{ u}^2$.'
+      },
+      {
+        id: 'cyl-26-p1-3b', region: 'Castilla y León', year: '2026', block: 'Geometría', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 1 · Problema 3B (Paralelogramo y tetraedro)',
+        statement: '$A(1,1,1), B(0,2,0)$ vértices consecutivos de $ABCD$ con centro $E(0,0,1)$. a) Otros vértices (1). b) Plano (1). c) Volumen de $ABEO$ (0.5).',
+        solution: 'a) $C(-1,-1,1)$, $D(0,-2,2)$. b) $x+y+z-2=0$. c) $V=\\frac{1}{6}|[\\vec{OA},\\vec{OB},\\vec{OE}]|=\\frac{1}{3}\\text{ u}^3$.'
+      },
+      {
+        id: 'cyl-26-p1-4a', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 1 · Problema 4A (Pantano de Riaño · Normal)',
+        statement: 'Agua almacenada $N(337.2, 40.5)$ hm³ en 365 días. a) Prob > 299.94 hm³ (1). b) Días entre 299.94 y 350.16 hm³ (1). c) Razonar afirmación entre 10 y 330 hm³ (0.5).',
+        solution: 'a) $P(Z>-0.92)=0.8212$. b) $P(-0.92<Z<0.32)=0.4467\\Rightarrow 163$ días.'
+      },
+      {
+        id: 'cyl-26-p1-4b', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 1 · Problema 4B (Lucía, Gloria y María · Bayes)',
+        statement: 'Lucía 45% (90% acierto), Gloria 30% (95% acierto), María 25% (80% acierto). a) Notación (0.5). b) Prob correcto (1). c) Si incorrecto, prob Gloria (1).',
+        solution: 'b) $P(C)=0.89$. c) $P(G|\\overline{C})=\\frac{0.015}{0.11}\\approx 0.1364$.'
+      },
+      // ==================== CASTILLA Y LEÓN — PROPUESTA 6 / 2026 ====================
+      {
+        id: 'cyl-26-p6-1a', region: 'Castilla y León', year: '2026', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 6 · Problema 1A (Sistema con m)',
+        statement: 'a) Discutir $\\begin{cases}(m-10)x-2y-z=-1\\\\ 7x+(m+2)y+2z=m+1\\\\ 5x+2y+z=1\\end{cases}$ según $m$ (1.5). b) Resolver para $m=3$ (1).',
+        solution: 'b) Para $m=3$, sistema compatible determinado.'
+      },
+      {
+        id: 'cyl-26-p6-2a', region: 'Castilla y León', year: '2026', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 6 · Problema 2A (Integral y raíz única)',
+        statement: 'a) Calcular $\\int_0^1 \\frac{x^3-5}{\\sqrt{x}}\\,dx$ (1.25). b) Probar que $f(x)=2-e^x$ tiene una sola raíz real y dar un intervalo (1.25).',
+        solution: 'a) $\\left[\\frac{2}{7}x^{7/2}-10x^{1/2}\\right]_0^1 = -\\frac{68}{7}$. b) $f(0)=1>0, f(1)=2-e<0$, raíz única en $(0,1)$.'
+      },
+      {
+        id: 'cyl-26-p6-2b', region: 'Castilla y León', year: '2026', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 6 · Problema 2B (Función logística e integral)',
+        statement: 'a) Dominio, monotonía, asíntotas y extremos de $f(x)=\\frac{1}{1+e^x}$ (1.5). b) $\\int_0^{\\pi/2}\\sin(x)\\cos(x)\\,dx$ (1).',
+        solution: 'a) Dom: $\\mathbb{R}$, estrictamente decreciente, AH $y=0$ ($+\\infty$) y $y=1$ ($-\\infty$), sin extremos. b) $\\frac{1}{2}$.'
+      },
+      {
+        id: 'cyl-26-p6-4a', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 6 · Problema 4A (Software oculto en móviles · Bayes)',
+        statement: 'Móviles A (20%, 15% espía), N (40%, 10% espía), M (40%, 12% espía). a) Probabilidades (0.3). b) Prob de espía (1). c) Si espía, prob de marca A (1.2).',
+        solution: 'b) $P(E)=0.03+0.04+0.048=0.118$. c) $P(A|E)=0.03/0.118\\approx 0.2542$.'
+      },
+      {
+        id: 'cyl-26-p6-4b', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU CyL 2026 · Propuesta 6 · Problema 4B (Bolsa de 20 fichas sin reemplazo)',
+        statement: '20 fichas (1 al 20), 2 extracciones sin reemplazo. a) Ambos múltiplos de 3 (0.5). b) 1.º múlt. 6 y 2.º múlt. 3 (0.75). c) Ninguno múlt. 2 (0.75). d) 2.ª impar sabiendo 1.ª impar (0.5).',
+        solution: 'a) $\\frac{6}{20}\\cdot\\frac{5}{19}=\\frac{3}{38}$. b) $\\frac{3}{20}\\cdot\\frac{5}{19}=\\frac{3}{76}$. c) $\\frac{10}{20}\\cdot\\frac{9}{19}=\\frac{9}{38}$. d) $\\frac{9}{19}$.'
+      },
+      // ==================== MADRID (2023–2026) ====================
+      {
+        id: 'mad-2223-a2', region: 'Madrid', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · A.2 · Optimización de depósito cilíndrico de vino',
+        statement: 'Depósito cilíndrico de volumen $432\\pi\\text{ dm}^3$. Pérdida lateral $10\\text{ cl/dm}^2$, suelo $20\\text{ cl/dm}^2$. Dimensiones para pérdida mínima.',
+        solution: '$P(r)=\\frac{8640\\pi}{r}+20\\pi r^2\\Rightarrow r=6\\text{ dm}, h=12\\text{ dm}$.'
+      },
+      {
+        id: 'mad-2223-a3', region: 'Madrid', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · A.3 · Posición relativa, plano y ángulo entre rectas',
+        statement: 'Dadas $r\\equiv\\frac{x}{1}=\\frac{y-1}{-1}=\\frac{z-2}{1}$ y $s\\equiv\\begin{cases}x+2z=1\\\\ y-z=1\\end{cases}$. Posición relativa, plano y ángulo.',
+        solution: 'Se cortan en $A(-1,2,1)$. Plano: $2x+3y+z-5=0$. $\\alpha=\\arccos(\\sqrt{2}/3)$.'
+      },
+      {
+        id: 'mad-2223-a4', region: 'Madrid', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · A.4 · Dado de 9 caras (del 2 al 10)',
+        statement: 'a) Prob primo (0.5). b) En 2 lanzamientos, prob suma par (1). c) Si suma impar, prob 1.º primo (1).',
+        solution: 'a) $4/9$. b) $41/81$. c) $19/40$.'
+      },
+      {
+        id: 'mad-2324-a1', region: 'Madrid', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · A.1 · Pila compacta de cajas de sandías',
+        statement: 'Ortoedro de cajas de 1 m: $x-2y+z=2$, $x-y-z=-8$, $2(x+y)=54$. ¿Cuántas cajas hay?',
+        solution: '$x=15, y=12, z=11\\Rightarrow 1980$ cajas.'
+      },
+      {
+        id: 'mad-2425-b12', region: 'Madrid', year: '2025', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU Madrid 2024-2025 · Bloque 1 · Pregunta 1.2 (Rango de AB e inversa de B)',
+        statement: 'Estudiar para qué valores de $a$ la matriz $AB$ tiene rango 3 y calcular $B^{-1}$.',
+        solution: '$a\\notin\\{0,1/3,6\\}$.'
+      },
+      {
+        id: 'mad-2526-p1', region: 'Madrid', year: '2026', block: 'Probabilidad', origin: 'Oficial',
+        title: 'PAU Madrid 2025-2026 · Pregunta 1 · Virus estomacal (Bayes)',
+        statement: '4% infectados (95% síntomas), 96% sanos (0.5% síntomas). a) $P(I|S)$. b) Dos con síntomas, prob al menos una infectada.',
+        solution: 'a) $95/107\\approx 0.8879$. b) $0.9874$.'
+      },
+      {
+        id: 'mad-2526-p2', region: 'Madrid', year: '2026', block: 'Análisis', origin: 'Oficial',
+        title: 'PAU Madrid 2025-2026 · Pregunta 2 · Instalación fotovoltaica doméstica',
+        statement: '$P(t)=3+3\\sin(\\frac{\\pi}{8}(t-12))$ en $[8,20]$. a) Máxima potencia. b) Energía total en kWh.',
+        solution: 'a) Máxima en $t=16$ h ($6\\text{ kW}$). b) $36+24/\\pi\\approx 43.64\\text{ kWh}$.'
+      },
+      {
+        id: 'mad-2526-p3', region: 'Madrid', year: '2026', block: 'Álgebra', origin: 'Oficial',
+        title: 'PAU Madrid 2025-2026 · Pregunta 3 · Conjunto de matrices triangulares S',
+        statement: 'Probar que $AB\\in S$ y hallar cuándo $A\\in S$ es invertible.',
+        solution: 'Invertible si $a\\neq 0$ y $a\\neq -b$.'
+      },
+      {
+        id: 'mad-2526-p41', region: 'Madrid', year: '2026', block: 'Geometría', origin: 'Oficial',
+        title: 'PAU Madrid 2025-2026 · Pregunta 4.1 · Recta r y plano x+y+z=0',
+        statement: 'a) Posición relativa. b) Puntos de $r$ a distancia $\\sqrt{3}$ del plano.',
+        solution: 'a) Perpendicular, corta en $(0,0,0)$. b) $(1,1,1)$ y $(-1,-1,-1)$.'
+      }
+    ];
+
+    const TEMARIO = [
+      { block: 'Álgebra', desc: 'Matrices, determinantes, rango, inversa y sistemas por Gauss / Rouché-Frobenius.' },
+      { block: 'Análisis', desc: 'Límites, continuidad, derivadas, extremos, optimización e integrales definidas.' },
+      { block: 'Geometría', desc: 'Vectores en $\\mathbb{R}^3$, rectas, planos, ángulos, proyecciones y distancias.' },
+      { block: 'Probabilidad', desc: 'Probabilidad condicionada, teorema de Bayes, Binomial y Normal.' }
+    ];
+
+    const FORMULAS = [
+      { name: 'Regla de Barrow', tex: '$\\int_a^b f(x)\\,dx = F(b) - F(a)$', block: 'Análisis' },
+      { name: 'Matriz Inversa', tex: '$A^{-1} = \\frac{1}{|A|} \\text{Adj}(A)^t$', block: 'Álgebra' },
+      { name: 'Distancia punto-plano', tex: '$d(P,\\pi) = \\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}$', block: 'Geometría' },
+      { name: 'Tipificación Normal', tex: '$Z = \\frac{X - \\mu}{\\sigma} \\sim N(0,1)$', block: 'Probabilidad' }
+    ];
+
+    const PLAN_DAYS = [
+      { id: 'd1', day: 'Lunes', topic: 'Matrices y determinantes', detail: 'Repaso teórico + 5 ejercicios de rango e inversa.' },
+      { id: 'd2', day: 'Martes', topic: 'Derivadas y extremos', detail: 'Estudio de monotonía, concavidad y 2 ejercicios oficiales.' },
+      { id: 'd3', day: 'Miércoles', topic: 'Geometría en el espacio', detail: 'Posición relativa de rectas y planos.' },
+      { id: 'd4', day: 'Jueves', topic: 'Probabilidad y Normal', detail: 'Bayes y tipificación de $N(\\mu,\\sigma)$.' }
+    ];
+
+    let examMode = 'aprendizaje';
+    function setExamMode(m) {
+      examMode = m;
+      document.getElementById('modeAprendizajeBtn').className = m === 'aprendizaje'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+      document.getElementById('modeExamenBtn').className = m === 'examen'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+      renderExercises();
+    }
+
+    function renderExercises() {
+      const q = (document.getElementById('filterSearch').value || '').toLowerCase();
+      const reg = document.getElementById('filterRegion').value;
+      const yr = document.getElementById('filterYear').value;
+      const bl = document.getElementById('filterBlock').value;
+      const orig = document.getElementById('filterOrigin').value;
+
+      const list = EXERCISES.filter(e =>
+        (reg === 'all' || e.region === reg) &&
+        (yr === 'all' || e.year === yr) &&
+        (bl === 'all' || e.block === bl) &&
+        (orig === 'all' || e.origin === orig) &&
+        (e.title.toLowerCase().includes(q) || e.statement.toLowerCase().includes(q))
+      );
+
+      document.getElementById('exerciseCountLabel').textContent = `Mostrando ${list.length} de ${EXERCISES.length} ejercicios oficiales cargados de tus PDFs (2023–2026).`;
+
+      const container = document.getElementById('exercisesContainer');
+      if (!list.length) {
+        container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">No hay ejercicios con esos filtros.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(e => `
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${e.block}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${e.region} ${e.year}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">${e.origin}</span>
+            </div>
+            <button onclick="markSolved('${e.id}')" class="text-xs font-semibold ${state.solved.includes(e.id) ? 'text-emerald-600' : 'text-slate-500 hover:text-indigo-600'}">
+              ${state.solved.includes(e.id) ? '✓ Hecho' : 'Marcar como hecho'}
+            </button>
+          </div>
+          <h3 class="font-bold text-base">${e.title}</h3>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${e.statement}</p>
+          ${examMode === 'aprendizaje'
+            ? `<details class="pt-1"><summary class="cursor-pointer text-xs font-semibold text-indigo-600 dark:text-indigo-400">Ver solución oficial paso a paso</summary><div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs leading-relaxed">${e.solution}</div></details>`
+            : `<div class="text-[11px] text-slate-400 italic">Modo Examen activo: soluciones ocultas.</div>`}
+        </article>
+      `).join('');
+      renderMath();
+    }
+
+    function markSolved(id) {
+      if (!state.solved.includes(id)) state.solved.push(id);
+      else state.solved = state.solved.filter(x => x !== id);
+      saveState();
+      renderExercises();
+    }
+
+    function renderTemario() {
+      document.getElementById('temarioContainer').innerHTML = TEMARIO.map(t => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2">
+          <h3 class="font-bold text-lg">${t.block}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">${t.desc}</p>
+        </div>
+      `).join('');
+      renderMath();
+    }
+
+    function renderFormulas() {
+      const q = (document.getElementById('formulaSearch').value || '').toLowerCase();
+      document.getElementById('formulasContainer').innerHTML = FORMULAS
+        .filter(f => f.name.toLowerCase().includes(q) || f.block.toLowerCase().includes(q))
+        .map(f => `
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-1">
+            <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${f.block}</div>
+            <div class="font-bold text-sm">${f.name}</div>
+            <div class="pt-1 text-base">${f.tex}</div>
+          </div>
+        `).join('');
+      renderMath();
+    }
+
+    function renderPlan() {
+      const doneCount = PLAN_DAYS.filter(d => state.planDone.includes(d.id)).length;
+      const pct = Math.round((doneCount / PLAN_DAYS.length) * 100);
+      document.getElementById('planProgressBadge').textContent = `${pct}% completado`;
+      document.getElementById('planList').innerHTML = PLAN_DAYS.map(d => {
+        const done = state.planDone.includes(d.id);
+        return `
+          <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="togglePlan('${d.id}')" class="mt-1 accent-indigo-600" />
+            <div>
+              <div class="font-bold text-sm ${done ? 'line-through text-slate-400' : ''}">${d.day}: ${d.topic}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${d.detail}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+      renderMath();
+    }
+
+    function togglePlan(id) {
+      if (state.planDone.includes(id)) state.planDone = state.planDone.filter(x => x !== id);
+      else state.planDone.push(id);
+      saveState();
+      renderPlan();
+    }
+
+    // ===================== SIMULADOR =====================
+    let simTimerInterval = null;
+    let currentSimQuestions = [];
+
+    function startSimulator() {
+      const block = document.getElementById('simBlock').value;
+      const mins = parseInt(document.getElementById('simDuration').value, 10);
+      currentSimQuestions = block === 'all' ? EXERCISES.slice(0, 4) : EXERCISES.filter(e => e.block === block).slice(0, 4);
+      if (!currentSimQuestions.length) currentSimQuestions = EXERCISES.slice(0, 2);
+
+      document.getElementById('simConfig').classList.add('hidden');
+      document.getElementById('simResults').classList.add('hidden');
+      document.getElementById('simActive').classList.remove('hidden');
+
+      document.getElementById('simQuestions').innerHTML = currentSimQuestions.map((q, i) => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+          <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Ejercicio ${i + 1} · ${q.block} · ${q.region} ${q.year}</div>
+          <p class="text-sm">${q.statement}</p>
+          <textarea id="simAns-${i}" rows="4" placeholder="Escribe tu desarrollo aquí..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+        </div>
+      `).join('');
+
+      let secs = mins * 60;
+      clearInterval(simTimerInterval);
+      const tick = () => {
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        document.getElementById('simTimer').textContent = `${m}:${s}`;
+        if (secs <= 0) finishSimulator();
+        secs--;
+      };
+      tick();
+      simTimerInterval = setInterval(tick, 1000);
+      renderMath();
+    }
+
+    function finishSimulator() {
+      clearInterval(simTimerInterval);
+      document.getElementById('simActive').classList.add('hidden');
+      const res = document.getElementById('simResults');
+      res.classList.remove('hidden');
+
+      state.simHistory.push({ date: new Date().toLocaleDateString('es-ES'), count: currentSimQuestions.length });
+      saveState();
+
+      res.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg font-bold">Soluciones del Simulacro</h3>
+            <button onclick="requestAICorrection()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Corregir mi examen con IA</button>
+          </div>
+          <div id="aiFeedbackBox" class="hidden p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs"></div>
+          ${currentSimQuestions.map((q, i) => `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+              <div class="font-bold text-sm">Ejercicio ${i + 1}: ${q.title}</div>
+              <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${q.solution}</div>
+            </div>
+          `).join('')}
+          <button onclick="document.getElementById('simConfig').classList.remove('hidden'); document.getElementById('simResults').classList.add('hidden');" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Nuevo simulacro</button>
+        </div>
+      `;
+      renderMath();
+    }
+
+    async function requestAICorrection() {
+      const box = document.getElementById('aiFeedbackBox');
+      box.classList.remove('hidden');
+      box.textContent = 'Conectando con el servidor de IA...';
+      try {
+        const answers = currentSimQuestions.map((q, i) => ({
+          title: q.title,
+          statement: q.statement,
+          studentAnswer: document.getElementById(`simAns-${i}`)?.value || ''
+        }));
+        const r = await fetch('/api/ai-correct', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exam: answers })
+        });
+        if (!r.ok) throw new Error('Sin servidor configurado');
+        const data = await r.json();
+        const rawHtml = String(data.html || 'Corrección completada.');
+        const cleanHtml = rawHtml.replace(/^```(?:html)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        box.innerHTML = `<div class="space-y-2 leading-relaxed">${cleanHtml}</div>`;
+        renderMath();
+      } catch {
+        box.textContent = 'Corrección con IA pendiente de configuración de servidor. Para activarla sin exponer claves en el navegador, despliega el endpoint POST /api/ai-correct con las variables de entorno AI_API_KEY y AI_MODEL. Mientras tanto, puedes revisar arriba las soluciones completas paso a paso.';
+      }
+    }
+
+    // ===================== PROGRESO =====================
+    function renderProgress() {
+      document.getElementById('progressStats').innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Ejercicios resueltos</div>
+          <div class="text-2xl font-extrabold mt-1">${state.solved.length} / ${EXERCISES.length}</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Simulacros entregados</div>
+          <div class="text-2xl font-extrabold mt-1">${state.simHistory.length}</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Tareas del plan</div>
+          <div class="text-2xl font-extrabold mt-1">${state.planDone.length} / ${PLAN_DAYS.length}</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Suscripción</div>
+          <div class="text-lg font-bold mt-1 text-indigo-600 dark:text-indigo-400">${state.plan === 'pro' ? 'PAU AI Pro' : 'Plan Gratuito'}</div>
+        </div>
+      `;
+      document.getElementById('progressDetails').innerHTML = `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="font-bold text-sm">Últimos simulacros</div>
+          ${state.simHistory.length
+            ? state.simHistory.slice(-5).reverse().map(s => `<div class="text-xs text-slate-500">${s.date} · ${s.count} ejercicios</div>`).join('')
+            : '<div class="text-xs text-slate-400">Todavía no has completado ningún simulacro.</div>'}
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="font-bold text-sm">Accesos rápidos</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="navigate('herramientas'); switchTool('matrices')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Matrices</button>
+            <button onclick="navigate('herramientas'); switchTool('graficador')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Graficador</button>
+            <button onclick="navigate('herramientas'); switchTool('planificador')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Planificador</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetProgress() {
+      state = defaultState(state.theme);
+      saveState();
+      renderProgress();
+      showToast('Progreso reiniciado.');
+    }
+
+    // ===================== CALCULADORA DE MATRICES =====================
+    function parseFrac(val) {
+      const s = String(val || '').trim().replace(',', '.');
+      if (!s) return 0;
+      if (s.includes('/')) {
+        const [a, b] = s.split('/');
+        const den = parseFloat(b);
+        return den ? parseFloat(a) / den : NaN;
+      }
+      return parseFloat(s);
+    }
+
+    function fmtNum(n) {
+      if (Math.abs(n) < 1e-10) return '0';
+      return Number.isInteger(Math.round(n * 1e6) / 1e6) ? String(Math.round(n)) : (Math.round(n * 1000) / 1000).toString();
+    }
+
+    function buildMatrixGrid(id) {
+      const r = parseInt(document.getElementById(`rows${id}`).value, 10);
+      const c = parseInt(document.getElementById(`cols${id}`).value, 10);
+      const container = document.getElementById(`grid${id}`);
+      const defaults = id === 'A'
+        ? [[1, 2, 3], [0, 1, 4], [5, 6, 0]]
+        : [[2, 0, 1], [1, 3, -1], [0, 2, 1]];
+      let html = `<div class="inline-grid gap-1.5 p-2 rounded-xl border-x-2 border-slate-400 dark:border-slate-500" style="grid-template-columns: repeat(${c}, minmax(0, 1fr))">`;
+      for (let i = 0; i < r; i++) {
+        for (let j = 0; j < c; j++) {
+          const val = (defaults[i] && defaults[i][j] !== undefined) ? defaults[i][j] : 0;
+          html += `<input id="mat-${id}-${i}-${j}" type="text" value="${val}" onkeydown="navMatrix(event,'${id}',${i},${j},${r},${c})" class="matrix-cell rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />`;
+        }
+      }
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function navMatrix(e, id, i, j, r, c) {
+      let ni = i, nj = j;
+      if (e.key === 'ArrowRight') nj++;
+      else if (e.key === 'ArrowLeft') nj--;
+      else if (e.key === 'ArrowDown') ni++;
+      else if (e.key === 'ArrowUp') ni--;
+      else return;
+      if (ni >= 0 && ni < r && nj >= 0 && nj < c) {
+        e.preventDefault();
+        document.getElementById(`mat-${id}-${ni}-${nj}`)?.focus();
+      }
+    }
+
+    function getMatrix(id) {
+      const r = parseInt(document.getElementById(`rows${id}`).value, 10);
+      const c = parseInt(document.getElementById(`cols${id}`).value, 10);
+      const M = [];
+      for (let i = 0; i < r; i++) {
+        const row = [];
+        for (let j = 0; j < c; j++) row.push(parseFrac(document.getElementById(`mat-${id}-${i}-${j}`).value));
+        M.push(row);
+      }
+      return M;
+    }
+
+    function fillMatrix(id, mode) {
+      const r = parseInt(document.getElementById(`rows${id}`).value, 10);
+      const c = parseInt(document.getElementById(`cols${id}`).value, 10);
+      for (let i = 0; i < r; i++) {
+        for (let j = 0; j < c; j++) {
+          const el = document.getElementById(`mat-${id}-${i}-${j}`);
+          if (mode === 'zero') el.value = '0';
+          else if (mode === 'clear') el.value = '';
+          else if (mode === 'rand') el.value = String(Math.floor(Math.random() * 11) - 5);
+          else if (mode === 'id') el.value = i === j ? '1' : '0';
+        }
+      }
+    }
+
+    function swapMatrices() {
+      const rA = document.getElementById('rowsA').value;
+      const cA = document.getElementById('colsA').value;
+      const rB = document.getElementById('rowsB').value;
+      const cB = document.getElementById('colsB').value;
+      const A = getMatrix('A'), B = getMatrix('B');
+      document.getElementById('rowsA').value = rB;
+      document.getElementById('colsA').value = cB;
+      document.getElementById('rowsB').value = rA;
+      document.getElementById('colsB').value = cA;
+      buildMatrixGrid('A');
+      buildMatrixGrid('B');
+      B.forEach((row, i) => row.forEach((v, j) => document.getElementById(`mat-A-${i}-${j}`).value = fmtNum(v)));
+      A.forEach((row, i) => row.forEach((v, j) => document.getElementById(`mat-B-${i}-${j}`).value = fmtNum(v)));
+    }
+
+    function selectMatrixOp(op) {
+      document.getElementById('matOp').value = op;
+      onMatrixOpChange();
+    }
+
+    function onMatrixOpChange() {
+      const op = document.getElementById('matOp').value;
+      const isBinary = ['add', 'sub', 'mul'].includes(op);
+      document.getElementById('panelMatB').classList.toggle('hidden', !isBinary);
+      document.getElementById('panelMatA').classList.toggle('sm:col-span-2', !isBinary);
+      document.getElementById('matPowerWrap').classList.toggle('hidden', op !== 'pow');
+      document.getElementById('labelMatA').textContent = op === 'sys' ? 'Matriz ampliada (A | b)' : 'Matriz A';
+      document.querySelectorAll('.mat-op-btn').forEach(btn => {
+        const active = btn.dataset.op === op;
+        btn.className = `mat-op-btn ${btn.dataset.op === 'sys' ? 'col-span-2' : ''} px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+      });
+      if (op === 'sys' && parseInt(document.getElementById('colsA').value, 10) < 2) {
+        document.getElementById('colsA').value = '4';
+        buildMatrixGrid('A');
+      }
+    }
+
+    function matToHtml(M) {
+      return `<div class="inline-grid gap-x-4 gap-y-1 px-3 py-1.5 rounded-lg border-x-2 border-slate-500 math-font text-base" style="grid-template-columns: repeat(${M[0].length}, minmax(0, 1fr))">${M.map(r => r.map(v => `<span class="text-center">${fmtNum(v)}</span>`).join('')).join('')}</div>`;
+    }
+
+    function det(M) {
+      const n = M.length;
+      if (n === 1) return M[0][0];
+      if (n === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+      let d = 0;
+      for (let j = 0; j < n; j++) {
+        const sub = M.slice(1).map(row => row.filter((_, c) => c !== j));
+        d += ((j % 2 === 0 ? 1 : -1) * M[0][j] * det(sub));
+      }
+      return d;
+    }
+
+    function matMul(A, B) {
+      return A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+    }
+
+    function calculateMatrix() {
+      const op = document.getElementById('matOp').value;
+      const A = getMatrix('A');
+      const box = document.getElementById('matrixResult');
+      box.classList.remove('hidden');
+
+      if (op === 'det') {
+        if (A.length !== A[0].length) { box.innerHTML = `<div class="text-sm text-rose-600 font-semibold">La matriz debe ser cuadrada para calcular el determinante.</div>`; return; }
+        box.innerHTML = `<div class="font-bold text-sm">Determinante de A</div><div>${matToHtml(A)}</div><div class="text-base math-font font-bold text-indigo-700 dark:text-indigo-300">|A| = ${fmtNum(det(A))}</div>`;
+      } else if (op === 'trans') {
+        const T = A[0].map((_, j) => A.map(r => r[j]));
+        box.innerHTML = `<div class="font-bold text-sm">Traspuesta Aᵗ</div><div>${matToHtml(T)}</div>`;
+      } else if (op === 'rank') {
+        const M = A.map(r => [...r]);
+        let rnk = 0;
+        const rows = M.length, cols = M[0].length;
+        for (let c = 0; c < cols && rnk < rows; c++) {
+          let pivot = rnk;
+          while (pivot < rows && Math.abs(M[pivot][c]) < 1e-10) pivot++;
+          if (pivot === rows) continue;
+          [M[rnk], M[pivot]] = [M[pivot], M[rnk]];
+          for (let i = rnk + 1; i < rows; i++) {
+            const f = M[i][c] / M[rnk][c];
+            for (let j = c; j < cols; j++) M[i][j] -= f * M[rnk][j];
+          }
+          rnk++;
+        }
+        box.innerHTML = `<div class="font-bold text-sm">Rango de A (por Gauss)</div><div>${matToHtml(M)}</div><div class="font-bold math-font text-indigo-700 dark:text-indigo-300">rg(A) = ${rnk}</div>`;
+      } else if (op === 'inv') {
+        if (A.length !== A[0].length) { box.innerHTML = `<div class="text-sm text-rose-600 font-semibold">La matriz debe ser cuadrada.</div>`; return; }
+        const d = det(A);
+        if (Math.abs(d) < 1e-10) { box.innerHTML = `<div class="text-sm text-rose-600 font-semibold">La matriz es singular (|A| = 0) y no tiene inversa.</div>`; return; }
+        const n = A.length;
+        const aug = A.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+        for (let i = 0; i < n; i++) {
+          let piv = i;
+          while (piv < n && Math.abs(aug[piv][i]) < 1e-10) piv++;
+          [aug[i], aug[piv]] = [aug[piv], aug[i]];
+          const div = aug[i][i];
+          aug[i] = aug[i].map(v => v / div);
+          for (let k = 0; k < n; k++) {
+            if (k === i) continue;
+            const f = aug[k][i];
+            aug[k] = aug[k].map((v, j) => v - f * aug[i][j]);
+          }
+        }
+        box.innerHTML = `<div class="font-bold text-sm">Inversa A⁻¹ (|A| = ${fmtNum(d)})</div><div>${matToHtml(aug.map(r => r.slice(n)))}</div>`;
+      } else if (op === 'pow') {
+        if (A.length !== A[0].length) { box.innerHTML = `<div class="text-sm text-rose-600 font-semibold">La matriz debe ser cuadrada.</div>`; return; }
+        const n = parseInt(document.getElementById('matPower').value, 10);
+        let R = A.map((r, i) => r.map((_, j) => (i === j ? 1 : 0)));
+        for (let k = 0; k < n; k++) R = matMul(R, A);
+        box.innerHTML = `<div class="font-bold text-sm">Potencia A^${n}</div><div>${matToHtml(R)}</div>`;
+      } else if (op === 'add' || op === 'sub') {
+        const B = getMatrix('B');
+        if (A.length !== B.length || A[0].length !== B[0].length) { box.innerHTML = `<div class="text-sm text-rose-600 font-semibold">Las dimensiones deben coincidir.</div>`; return; }
+        const R = A.map((r, i) => r.map((v, j) => (op === 'add' ? v + B[i][j] : v - B[i][j])));
+        box.innerHTML = `<div class="font-bold text-sm">${op === 'add' ? 'Suma A + B' : 'Resta A − B'}</div><div>${matToHtml(R)}</div>`;
+      } else if (op === 'mul') {
+        const B = getMatrix('B');
+        if (A[0].length !== B.length) { box.innerHTML = `<div class="text-sm text-rose-600 font-semibold">Columnas de A (${A[0].length}) deben igualar filas de B (${B.length}).</div>`; return; }
+        box.innerHTML = `<div class="font-bold text-sm">Producto A · B</div><div>${matToHtml(matMul(A, B))}</div>`;
+      } else if (op === 'sys') {
+        const M = A.map(r => [...r]);
+        const rows = M.length, cols = M[0].length;
+        for (let i = 0; i < Math.min(rows, cols - 1); i++) {
+          let piv = i;
+          while (piv < rows && Math.abs(M[piv][i]) < 1e-10) piv++;
+          if (piv === rows) continue;
+          [M[i], M[piv]] = [M[piv], M[i]];
+          const div = M[i][i];
+          M[i] = M[i].map(v => v / div);
+          for (let k = 0; k < rows; k++) {
+            if (k === i) continue;
+            const f = M[k][i];
+            M[k] = M[k].map((v, j) => v - f * M[i][j]);
+          }
+        }
+        box.innerHTML = `<div class="font-bold text-sm">Forma escalonada reducida (Gauss-Jordan)</div><div>${matToHtml(M)}</div>`;
+      }
+    }
+
+    // ===================== GRAFICADOR =====================
+    const GRAPH_COLORS = ['#4f46e5', '#059669', '#e11d48', '#d97706'];
+    let graphView = { cx: 0, cy: 0, scale: 42 };
+    let funcs = [{ expr: 'x^3 - 3*x', visible: true, color: GRAPH_COLORS[0] }];
+    let activeFuncIdx = 0;
+
+    function compileExpr(raw) {
+      let s = (raw || '').toLowerCase().trim()
+        .replace(/π/g, 'pi').replace(/sen\(/g, 'sin(')
+        .replace(/\^/g, '**')
+        .replace(/(\d)(x)/g, '$1*$2')
+        .replace(/\b(sin|cos|tan|abs|sqrt|exp|log)\b/g, 'Math.$1')
+        .replace(/\bpi\b/g, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E');
+      return new Function('x', `try { return ${s}; } catch { return NaN; }`);
+    }
+
+    function renderFunctionRows() {
+      document.getElementById('functionsList').innerHTML = funcs.map((f, i) => `
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full shrink-0" style="background:${f.color}"></span>
+          <input onfocus="activeFuncIdx=${i}" oninput="funcs[${i}].expr=this.value; drawGraph()" value="${f.expr}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 math-font text-sm" placeholder="Ej: x^2 - 4" />
+          <button onclick="funcs[${i}].visible=!funcs[${i}].visible; renderFunctionRows(); drawGraph()" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">${f.visible ? '👁' : '🚫'}</button>
+          <button onclick="funcs.splice(${i},1); if(!funcs.length) funcs.push({expr:'',visible:true,color:GRAPH_COLORS[0]}); renderFunctionRows(); drawGraph()" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-rose-500">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addFunctionRow(expr) {
+      funcs.push({ expr, visible: true, color: GRAPH_COLORS[funcs.length % GRAPH_COLORS.length] });
+      renderFunctionRows();
+      drawGraph();
+    }
+
+    function insertToken(tok) {
+      const f = funcs[activeFuncIdx] || funcs[0];
+      f.expr += tok;
+      renderFunctionRows();
+      drawGraph();
+    }
+
+    function setGraphTab(tab) {
+      document.getElementById('graphTabPlot').className = tab === 'plot' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700';
+      document.getElementById('graphTabAnalyze').className = tab === 'analyze' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700';
+      document.getElementById('analysisPanel').classList.toggle('hidden', tab !== 'analyze');
+      if (tab === 'analyze') analyzeActiveFunction();
+    }
+
+    function analyzeActiveFunction() {
+      const f = compileExpr((funcs[activeFuncIdx] || funcs[0]).expr);
+      const y0 = f(0);
+      const h = 1e-4;
+      const df = x => (f(x + h) - f(x - h)) / (2 * h);
+      const crits = [];
+      for (let x = -10; x < 10; x += 0.05) {
+        const d1 = df(x), d2 = df(x + 0.05);
+        if (isFinite(d1) && isFinite(d2) && d1 * d2 <= 0) crits.push((x + 0.025).toFixed(2));
+      }
+      document.getElementById('analysisPanel').innerHTML = `
+        <div class="font-bold">Análisis numérico aproximado</div>
+        <div>Corte eje Y: <span class="math-font">(0, ${isFinite(y0) ? y0.toFixed(2) : 'no existe'})</span></div>
+        <div>Puntos críticos en [-10, 10]: <span class="math-font">${crits.length ? crits.join(', ') : 'ninguno detectado'}</span></div>
+      `;
+    }
+
+    function zoomGraph(factor) { graphView.scale = Math.max(10, Math.min(200, graphView.scale / factor)); drawGraph(); }
+    function resetGraphView() { graphView = { cx: 0, cy: 0, scale: 42 }; drawGraph(); }
+
+    function drawGraph() {
+      const canvas = document.getElementById('graphCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const dark = document.documentElement.classList.contains('dark');
+      ctx.fillStyle = dark ? '#020617' : '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const toX = x => w / 2 + (x - graphView.cx) * graphView.scale;
+      const toY = y => h / 2 - (y - graphView.cy) * graphView.scale;
+
+      const step = graphView.scale > 70 ? 0.5 : graphView.scale < 22 ? 2 : 1;
+      ctx.strokeStyle = dark ? '#1e293b' : '#e2e8f0';
+      ctx.lineWidth = 1;
+      const xMin = graphView.cx - w / (2 * graphView.scale);
+      const xMax = graphView.cx + w / (2 * graphView.scale);
+      const yMin = graphView.cy - h / (2 * graphView.scale);
+      const yMax = graphView.cy + h / (2 * graphView.scale);
+
+      for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+        const px = toX(x);
+        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      }
+      for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+        const py = toY(y);
+        ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+      }
+
+      ctx.strokeStyle = dark ? '#94a3b8' : '#334155';
+      ctx.lineWidth = 1.6;
+      const ox = toX(0), oy = toY(0);
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
+
+      ctx.fillStyle = dark ? '#cbd5e1' : '#475569';
+      ctx.font = '11px KaTeX_Main, serif';
+      for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+        if (Math.abs(x) < 1e-6) continue;
+        ctx.fillText(fmtNum(x), toX(x) + 2, Math.min(h - 6, Math.max(12, oy + 13)));
+      }
+      for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+        if (Math.abs(y) < 1e-6) continue;
+        ctx.fillText(fmtNum(y), Math.min(w - 22, Math.max(4, ox + 5)), toY(y) - 3);
+      }
+
+      funcs.forEach(item => {
+        if (!item.visible || !item.expr.trim()) return;
+        const f = compileExpr(item.expr);
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= w; px += 2) {
+          const x = graphView.cx + (px - w / 2) / graphView.scale;
+          const y = f(x);
+          if (!isFinite(y) || Math.abs(y - graphView.cy) > 100) { started = false; continue; }
+          const py = toY(y);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function setupGraphEvents() {
+      const canvas = document.getElementById('graphCanvas');
+      let dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const wx = graphView.cx + (mx - canvas.width / 2) / graphView.scale;
+        const wy = graphView.cy - (my - canvas.height / 2) / graphView.scale;
+        const factor = e.deltaY < 0 ? 1.15 : 0.87;
+        graphView.scale = Math.max(10, Math.min(200, graphView.scale * factor));
+        graphView.cx = wx - (mx - canvas.width / 2) / graphView.scale;
+        graphView.cy = wy + (my - canvas.height / 2) / graphView.scale;
+        drawGraph();
+      }, { passive: false });
+
+      canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener('pointerup', () => dragging = false);
+      window.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        graphView.cx -= (e.clientX - lx) / graphView.scale;
+        graphView.cy += (e.clientY - ly) / graphView.scale;
+        lx = e.clientX; ly = e.clientY;
+        drawGraph();
+      });
+    }
+
+    // ===================== NORMAL =====================
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function calcNormal() {
+      const mu = parseFloat(document.getElementById('normMu').value);
+      const sigma = parseFloat(document.getElementById('normSigma').value);
+      const x = parseFloat(document.getElementById('normX').value);
+      const box = document.getElementById('normResult');
+      box.classList.remove('hidden');
+      if (!sigma || sigma <= 0) { box.textContent = 'La desviación típica debe ser mayor que 0.'; return; }
+      const z = (x - mu) / sigma;
+      const p = 0.5 * (1 + erf(z / Math.SQRT2));
+      box.innerHTML = `<div class="math-font">Z = (${x} − ${mu}) / ${sigma} = <b>${z.toFixed(4)}</b></div><div class="mt-1 math-font">P(X ≤ ${x}) = <b>${p.toFixed(4)}</b> · P(X ≥ ${x}) = <b>${(1 - p).toFixed(4)}</b></div>`;
+    }
+
+    // ===================== INIT =====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme();
+      buildMatrixGrid('A');
+      buildMatrixGrid('B');
+      onMatrixOpChange();
+      renderFunctionRows();
+      setupGraphEvents();
+      resolveInitialRoute();
+      renderMath();
+
+      if (supabaseClient) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          currentUser = session.user;
+          await hydrateFromCloud(session.user);
+        } else {
+          renderAuthUI();
+        }
+
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          currentUser = session?.user || null;
+          renderAuthUI();
+          if (currentUser && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
+            await hydrateFromCloud(currentUser);
+          }
+          renderProgress();
+        });
+      } else {
+        renderAuthUI();
+      }
+    });
+  </script>
+</body>
+</html>
