@@ -1,26 +1,12 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PAUMath Lab — Plataforma PAU Matemáticas II</title>
-  <meta name="description" content="Plataforma educativa para preparar la PAU de Matemáticas II con exámenes oficiales, simulador, calculadora de matrices visual, graficador y planificador." />
-  <link rel="canonical" href="https://pau-math.vercel.app/" />
-<meta name="robots" content="index, follow" />
-
-<!-- Open Graph (cómo se ve al compartir en WhatsApp, Discord, Telegram...) -->
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="es_ES" />
-<meta property="og:site_name" content="PAUMath Lab" />
-<meta property="og:title" content="PAUMath Lab — Exámenes PAU Matemáticas II y Calculadoras" />
-<meta property="og:description" content="Exámenes oficiales de Castilla y León y Madrid (2023–2026) resueltos paso a paso, simulador de 90 min, calculadora de matrices y graficador." />
-<meta property="og:url" content="https://TU-DOMINIO.es/" />
-
-<!-- Twitter / X -->
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="PAUMath Lab — Matemáticas II PAU" />
-<meta name="twitter:description" content="Banco de exámenes oficiales resueltos, simulador de 90 minutos y calculadora visual de matrices." />
-
+  <meta name="description" content="Plataforma educativa para preparar la PAU de Matemáticas II con exámenes oficiales de Castilla y León y Madrid (2023–2026), simulador de 90 minutos, calculadora de matrices y graficador de funciones." />
+  <link rel="canonical" href="https://TU-DOMINIO.es/" />
+  <meta name="robots" content="index, follow" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -168,6 +154,21 @@
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Zoom centrado en el cursor, arrastre, varias funciones y extremos.</p>
         </button>
       </div>
+
+      <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+        <h2 class="text-xl font-bold tracking-tight">Recursos más buscados de Matemáticas II (PAU)</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Prepara la Selectividad / PAU con exámenes oficiales resueltos paso a paso y herramientas interactivas gratuitas:
+        </p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm">
+          <a href="/examenes-castilla-y-leon" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Exámenes PAU Castilla y León (2023–2026)</a>
+          <a href="/examenes-madrid" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Exámenes EvAU / PAU Madrid (2023–2026)</a>
+          <a href="/calculadora-matrices" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Calculadora de Matrices Paso a Paso</a>
+          <a href="/graficador-funciones" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Graficador de Funciones Online</a>
+          <a href="/calculadora-normal" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Calculadora Distribución Normal N(μ, σ)</a>
+          <a href="/simulador" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Simulador de Examen PAU (90 min)</a>
+        </div>
+      </section>
     </section>
 
     <!-- ===================== EXÁMENES PAU ===================== -->
@@ -959,9 +960,7 @@
         if (window.location.pathname !== path) {
           history.pushState(stateObj, '', path);
         }
-      } catch (err) {
-        // En entornos sandbox/iframe ignoramos el cambio de URL sin romper la navegación
-      }
+      } catch (err) {}
     }
 
     function navigate(view, push = true, customPath = null) {
@@ -1041,25 +1040,25 @@
       }
     }
 
-    // ===================== BANCO COMPLETO DE EJERCICIOS OFICIALES =====================
+    // ===================== BANCO COMPLETO DE EJERCICIOS OFICIALES (ENUNCIADOS ÍNTEGROS) =====================
     const EXERCISES = [
       // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2023 ====================
       {
         id: 'cyl-23-p1-e1', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
         title: 'EBAU CyL 2023 · Propuesta 1 · E1 (Sistema con parámetros a y b)',
-        statement: 'a) Obtener todas las soluciones del sistema $\\begin{cases}x+y+z=1\\\\ x+2y-z=3\\end{cases}$ (1 punto).<br>b) Determinar todos los $a, b \\in \\mathbb{R}$ para que $x=5, y=-2, z=-2$ sea solución del sistema $\\begin{cases}x+y+z=1\\\\ x+2y-z=3\\\\ ax+2ay+bz=b\\end{cases}$ ¿Para cuáles de esos valores la solución del sistema es única? (1 punto).',
-        solution: 'a) Tomando $z=\\lambda$, se obtiene $y=2+2\\lambda$ y $x=-1-3\\lambda$ ($\\lambda\\in\\mathbb{R}$).<br>b) Sustituyendo $(5,-2,-2)$ en la 3.ª ecuación: $5a - 4a - 2b = b \\Rightarrow a = 3b$. El determinante del sistema es $|A|=3b-a$? No: $\\det\\begin{pmatrix}1&1&1\\\\1&2&-1\\\\3b&6b&b\\end{pmatrix} = -8b$. Es único (SCD) si y solo si $b \\neq 0$ (y $a=3b$).'
+        statement: 'a) Obtener todas las soluciones del sistema $\\begin{cases}x+y+z=1\\\\ x+2y-z=3\\end{cases}$ (1 punto).<br>b) Determinar todos los $a, b \\in \\mathbb{R}$ para que $x=5, y=-2, z=-2$ sea solución del sistema $\\begin{cases}x+y+z=1\\\\ x+2y-z=3\\\\ ax+2ay+bz=b\\end{cases}$. ¿Para cuáles de esos valores la solución del sistema es única? (1 punto).',
+        solution: 'a) Tomando $z=\\lambda$, se obtiene $y=2+2\\lambda$ y $x=-1-3\\lambda$ ($\\lambda\\in\\mathbb{R}$).<br>b) Sustituyendo $(5,-2,-2)$ en la 3.ª ecuación: $5a - 4a - 2b = b \\Rightarrow a = 3b$. El determinante del sistema es $\\det\\begin{pmatrix}1&1&1\\\\1&2&-1\\\\3b&6b&b\\end{pmatrix} = -8b$. Es único (SCD) si y solo si $b \\neq 0$ (y $a=3b$).'
       },
       {
         id: 'cyl-23-p1-e2', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
         title: 'EBAU CyL 2023 · Propuesta 1 · E2 (Ecuación matricial AC = B y D = BᵗA)',
-        statement: 'Dadas las matrices $A=\\begin{pmatrix}1&1\\\\0&a\\\\1&1\\end{pmatrix}$ y $B=\\begin{pmatrix}3&-1\\\\a&0\\\\3&-1\\end{pmatrix}$ con $a\\in\\mathbb{R}-\\{0\\}$:<br>a) Calcular la matriz $C$, siendo $c_{11}=2$, tal que $AC=B$ (1 punto).<br>b) Si $D=B^t A$, determinar los valores de $a$ para los que $D$ tiene matriz inversa (1 punto).',
+        statement: 'Dadas las matrices $A=\\begin{pmatrix}1&1\\\\0&a\\\\1&1\\end{pmatrix}$ y $B=\\begin{pmatrix}3&-1\\\\a&0\\\\3&-1\\end{pmatrix}$ con $a\\in\\mathbb{R}-\\{0\\}$:<br>a) Calcular la matriz $C$, siendo $c_{11}=2$, tal que $AC=B$ (1 punto).<br>b) Si $D=B^t A$, siendo $B^t$ la traspuesta de $B$, determinar los valores de $a$ para los que $D$ tiene matriz inversa (1 punto).',
         solution: 'a) $C$ es de orden $2\\times 2$. Con $c_{11}=2$ se obtiene $C=\\begin{pmatrix}2&-1\\\\1&0\\end{pmatrix}$.<br>b) $D=B^t A = \\begin{pmatrix}6&6+a^2\\\\-2&-2\\end{pmatrix}$. Su determinante es $|D|=2a^2 \\neq 0$ para todo $a\\in\\mathbb{R}-\\{0\\}$.'
       },
       {
         id: 'cyl-23-p1-e3', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
         title: 'EBAU CyL 2023 · Propuesta 1 · E3 (Plano perpendicular a r₂ y recta perpendicular)',
-        statement: 'Dadas las rectas $r_1 \\equiv \\begin{cases}x=1+t\\\\ y=2t\\\\ z=-1+t\\end{cases}$ y $r_2 \\equiv \\frac{x-1}{3}=\\frac{y}{2}=\\frac{z}{2}$:<br>a) Razonar si existe un plano perpendicular a $r_2$ que contenga a $r_1$ (1 punto).<br>b) Calcular la recta con vector director perpendicular a los de $r_1$ y $r_2$ y que contiene al punto $(1,0,0)$ (1 punto).',
+        statement: 'Dadas las rectas $r_1 \\equiv \\begin{cases}x=1+t\\\\ y=2t\\\\ z=-1+t\\end{cases},\\ t\\in\\mathbb{R}$ y $r_2 \\equiv \\frac{x-1}{3}=\\frac{y}{2}=\\frac{z}{2}$:<br>a) Razonar si existe un plano perpendicular a $r_2$ que contenga a $r_1$ (1 punto).<br>b) Calcular la recta con vector director perpendicular a los de las rectas $r_1$ y $r_2$ y que contiene al punto $(1,0,0)$ (1 punto).',
         solution: 'a) El vector normal del plano sería $\\vec{d}_{r_2}=(3,2,2)$. Como $\\vec{d}_{r_1}\\cdot\\vec{d}_{r_2} = 3+4+2 = 9 \\neq 0$, no son perpendiculares; no existe tal plano.<br>b) $\\vec{v} = \\vec{d}_{r_1}\\times\\vec{d}_{r_2} = (2,1,-4)$. Recta: $(x,y,z) = (1+2\\lambda, \\lambda, -4\\lambda)$.'
       },
       {
@@ -1089,559 +1088,118 @@
       {
         id: 'cyl-23-p1-e8', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
         title: 'EBAU CyL 2023 · Propuesta 1 · E8 (Área entre f(x) = -x² y g(x) = x³)',
-        statement: 'Dadas las funciones $f(x)=-x^2$ y $g(x)=x^3$:<br>a) Comprobar que en $[-1,0]$ solo se cortan en $x=-1$ y $x=0$, y demostrar que $g(x)\\ge f(x)$ en $[-1,0]$ (1 punto).<br>b) Hallar el área del recinto limitado por sus gráficas (1 punto).',
+        statement: 'Dadas las funciones $f(x)=-x^2$ y $g(x)=x^3$:<br>a) Comprobar que las gráficas de dichas funciones en $[-1,0]$ sólo se cortan para $x=-1$ y $x=0$. Demostrar que en $[-1,0]$ $g(x)\\ge f(x)$ (1 punto).<br>b) Hallar el área del recinto limitado por las gráficas de dichas funciones (1 punto).',
         solution: 'a) $x^3+x^2=x^2(x+1)=0 \\Rightarrow x=0,-1$. En $[-1,0]$, $x+1\\ge 0$ y $x^2\\ge 0$, luego $g(x)-f(x)\\ge 0$.<br>b) Área $=\\int_{-1}^0 (x^3+x^2)\\,dx = \\left[\\frac{x^4}{4}+\\frac{x^3}{3}\\right]_{-1}^0 = \\frac{1}{12}\\text{ u}^2$.'
       },
       {
         id: 'cyl-23-p1-e9', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
         title: 'EBAU CyL 2023 · Propuesta 1 · E9 (Sucesos independientes e incompatibles)',
-        statement: 'Sean $A, B, C$ sucesos con $P(A)=0.3$, $P(B)=0.4$, $P(C)=0.5$, tales que $A$ y $B$ son independientes y $A$ y $C$ son incompatibles. Calcular $P(A\\cap B)$, $P(A\\cap C)$, $P(A\\cap \\overline{C})$, $P(A\\cup B)$ y $P(\\overline{A}\\cup\\overline{B})$. (2 puntos)',
-        solution: '$P(A\\cap B)=0.12$; $P(A\\cap C)=0$; $P(A\\cap\\overline{C})=0.3$; $P(A\\cup B)=0.58$; $P(\\overline{A}\\cup\\overline{B})=1-0.12=0.88$.'
+        statement: 'Sean $A$, $B$ y $C$ sucesos de un experimento aleatorio con probabilidades $P(A)=0{,}3$, $P(B)=0{,}4$ y $P(C)=0{,}5$, tales que $A$ y $B$ son independientes y $A$ y $C$ son incompatibles. Calcular las probabilidades $P(A\\cap B)$, $P(A\\cap C)$, $P(A\\cap \\overline{C})$, $P(A\\cup B)$ y $P(\\overline{A}\\cup\\overline{B})$, siendo $\\overline{A}$, $\\overline{B}$ y $\\overline{C}$ los sucesos complementarios de $A$, $B$ y $C$ respectivamente. (2 puntos)',
+        solution: '$P(A\\cap B)=0{,}12$; $P(A\\cap C)=0$; $P(A\\cap\\overline{C})=0{,}3$; $P(A\\cup B)=0{,}58$; $P(\\overline{A}\\cup\\overline{B})=1-0{,}12=0{,}88$.'
       },
       {
         id: 'cyl-23-p1-e10', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
         title: 'EBAU CyL 2023 · Propuesta 1 · E10 (Camionetas de reciclaje · Bayes)',
-        statement: 'El 45% de las camionetas son C1, el 30% C2 y el 25% C3. La probabilidad de avería es 0.02 en C1, 0.05 en C2 y 0.04 en C3.<br>a) Indicar las 6 probabilidades (0.6). b) Probabilidad de averiarse (0.7). c) Si se ha averiado, probabilidad de que sea C3 (0.7).',
-        solution: 'a) $P(C_1)=0.45, P(C_2)=0.30, P(C_3)=0.25$; $P(A|C_1)=0.02, P(A|C_2)=0.05, P(A|C_3)=0.04$.<br>b) $P(A)=0.034$. c) $P(C_3|A)=\\frac{0.01}{0.034}=\\frac{5}{17}\\approx 0.2941$.'
+        statement: 'De las camionetas que recogen los envases reciclados de una localidad el 45% son de la marca C1, el 30% de la marca C2 y el 25% de la marca C3. La probabilidad de que una camioneta se averíe es: $0{,}02$ si es de la marca C1, $0{,}05$ si es de la marca C2 y $0{,}04$ si es de la marca C3.<br>a) Indicar las 6 probabilidades que aparecen en el enunciado (0,6 puntos).<br>b) Si se selecciona una de esas camionetas al azar ¿qué probabilidad tiene de averiarse? (0,7 puntos).<br>c) Suponiendo que una de esas camionetas se ha averiado, ¿cuál es la probabilidad de que haya sido una camioneta de la marca C3? (0,7 puntos).',
+        solution: 'a) $P(C_1)=0{,}45, P(C_2)=0{,}30, P(C_3)=0{,}25$; $P(A|C_1)=0{,}02, P(A|C_2)=0{,}05, P(A|C_3)=0{,}04$.<br>b) $P(A)=0{,}034$. c) $P(C_3|A)=\\frac{0{,}01}{0{,}034}=\\frac{5}{17}\\approx 0{,}2941$.'
       },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 3 / 2023 ====================
+
+      // ==================== MADRID (2022-2023 y 2023-2024) — ENUNCIADOS ÍNTEGROS ====================
       {
-        id: 'cyl-23-p3-e1', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E1 (Sistema con λ y μ, infinitas soluciones)',
-        statement: 'Calcular $\\lambda$ y $\\mu$ para que el sistema $\\begin{cases}x+2y+z=\\mu\\\\ \\lambda x+y=1\\\\ y+\\lambda z=-1\\end{cases}$ tenga infinitas soluciones. (2 puntos)',
-        solution: '$|A| = \\lambda(2\\lambda-1)=0$. Para que sea compatible indeterminado se obtiene $\\lambda=\\frac{1}{2}$ y $\\mu=0$.'
+        id: 'mad-2223-c1-a1', region: 'Madrid', year: '2023', block: 'Álgebra', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · A.1 (Matrices A, B, C con parámetros)',
+        statement: 'Se consideran las matrices $A=\\begin{pmatrix}a&2\\\\2&4\\end{pmatrix}$, $B=\\begin{pmatrix}1&2\\\\b+c&2\\end{pmatrix}$, $C=\\begin{pmatrix}c&2a+4\\\\4b+4c+2&11\\end{pmatrix}$. Determine los valores de $a,b$ y $c$ sabiendo que dichas matrices verifican simultáneamente estas tres condiciones:<br>• La matriz $AB$ es simétrica, es decir, coincide con su traspuesta.<br>• La matriz $A+B$ no tiene inversa.<br>• La matriz $AB-C$ es igual a la matriz identidad. (2.5 puntos)',
+        solution: 'De $|A+B|=0$ y de $AB-C=I$ junto con la simetría de $AB$ se plantea el sistema en $a,b,c$ y se resuelve.'
       },
       {
-        id: 'cyl-23-p3-e2', region: 'Castilla y León', year: '2023', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E2 (AB = C⁻¹)',
-        statement: 'Dadas $A=\\begin{pmatrix}1&0&1\\\\-1&1&0\\end{pmatrix}$, $B=\\begin{pmatrix}x&0\\\\y&1\\\\z&x+y\\end{pmatrix}$ y $C=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$, calcular $x,y,z\\in\\mathbb{R}$ para que $AB=C^{-1}$. (2 puntos)',
-        solution: '$C^{-1}=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$ y $AB=\\begin{pmatrix}x+z&x+y\\\\y-x&1\\end{pmatrix}$. Igualando: $x=0, y=1, z=2$.'
+        id: 'mad-2223-c1-a2', region: 'Madrid', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · A.2 (Optimización depósito cilíndrico de vino)',
+        statement: 'Se quiere construir un depósito de barro cilíndrico de volumen $432\\pi\\ \\text{dm}^3$ para elaborar un vino artesanal usando técnicas antiguas. El depósito se sitúa verticalmente, apoyado sobre su base circular. Se sabe que al utilizar ese material poroso se produce, con el tiempo, una pérdida de líquido a través de la superficie que está en contacto con el vino. Dicha pérdida a través de la pared lateral es de $10\\ \\text{cl}$ por $\\text{dm}^2$ y a través del suelo de $20\\ \\text{cl}$ por $\\text{dm}^2$. Calcular las dimensiones que debe tener el depósito para que la filtración de vino sea mínima. (2.5 puntos)',
+        solution: '$V=\\pi r^2 h = 432\\pi \\Rightarrow h=\\frac{432}{r^2}$. $P(r)=10(2\\pi rh)+20(\\pi r^2)=\\frac{8640\\pi}{r}+20\\pi r^2$. $P\'(r)=-\\frac{8640\\pi}{r^2}+40\\pi r=0 \\Rightarrow r^3=216 \\Rightarrow r=6\\ \\text{dm},\\ h=12\\ \\text{dm}$.'
       },
       {
-        id: 'cyl-23-p3-e3', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E3 (Plano perpendicular a σ por P y Q)',
-        statement: 'Calcular la ecuación del plano $\\pi$ perpendicular a $\\sigma \\equiv x+2y+3z=0$ y que pasa por $P(0,0,0)$ y $Q(0,1,1)$. (2 puntos)',
-        solution: 'Vectores: $\\vec{n}_\\sigma=(1,2,3)$ y $\\vec{PQ}=(0,1,1)$. Producto vectorial: $(-1,-1,1)$. Plano: $x+y-z=0$.'
+        id: 'mad-2223-c1-a3', region: 'Madrid', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · A.3 (Posición relativa, plano y ángulo entre rectas)',
+        statement: 'Consideremos las rectas $r\\equiv\\frac{x}{1}=\\frac{y-1}{-1}=\\frac{z-2}{1}$ y $s\\equiv\\begin{cases}x+2z=1\\\\ y-z=1\\end{cases}$.<br>a) (1 punto) Determine la posición relativa de las rectas $r$ y $s$, y calcule su intersección si existe.<br>b) (1 punto) Calcule una ecuación del plano que contiene a $r$ y $s$.<br>c) (0.5 puntos) Indique el ángulo que forman las rectas $r$ y $s$.',
+        solution: 'a) Se cortan en $A(-1,2,1)$. b) Plano: $2x+3y+z-5=0$. c) $\\alpha=\\arccos\\left(\\frac{\\sqrt{2}}{3}\\right)$.'
       },
       {
-        id: 'cyl-23-p3-e4', region: 'Castilla y León', year: '2023', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E4 (Recta paralela a plano y plano equidistante)',
-        statement: 'Dados $\\pi\\equiv x+2y-2z=0$ y $r\\equiv\\frac{x}{-2}=\\frac{y-4}{2}=\\frac{z-1}{1}$:<br>a) Comprobar que $r$ es paralela a $\\pi$ (1). b) Hallar el plano $\\sigma$ distinto y paralelo a $\\pi$ cuya distancia a $r$ coincide con la de $\\pi$ (1).',
-        solution: 'a) $\\vec{d}_r\\cdot\\vec{n}_\\pi = -2+4-2=0$ y $P(0,4,1)\\notin\\pi$.<br>b) $d(r,\\pi)=2$. El plano paralelo equidistante tiene el doble de término independiente: $x+2y-2z-12=0$.'
+        id: 'mad-2223-c1-a4', region: 'Madrid', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · A.4 (Dado de 9 caras del 2 al 10)',
+        statement: 'Se tiene un dado de nueve caras numeradas con los números del 2 al 10, cada uno con igual probabilidad de salir al lanzar el dado.<br>a) (0.5 puntos) Si se lanza una vez el dado, calcule la probabilidad del suceso "el resultado es un número primo".<br>b) (1 punto) Se lanza el dado dos veces consecutivas y se suman los resultados. Calcule la probabilidad de que la suma sea par.<br>c) (1 punto) Se lanza el dado dos veces consecutivas y la suma de los dos resultados es impar. Calcule la probabilidad de que el resultado del primer lanzamiento haya sido primo.',
+        solution: 'a) Primos: $\\{2,3,5,7\\} \\Rightarrow P=4/9$. b) $P(\\text{suma par})=41/81$. c) $P(\\text{1.º primo}|\\text{suma impar})=19/40$.'
       },
       {
-        id: 'cyl-23-p3-e5', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E5 (Extremo común y raíz única)',
-        statement: 'a) Determinar $a$ y $b$ para que $f(x)=x^2-a$ y $g(x)=(x-b)e^x$ tomen el mismo valor en un punto en el que ambas tengan un extremo relativo (1).<br>b) Demostrar que $f(x)=2x+\\sin x$ solo se anula en $x=0$ (1).',
-        solution: 'a) $f\'(x)=2x=0\\Rightarrow x=0$. En $g\'(x)=(x-b+1)e^x=0$ para $x=0\\Rightarrow b=1$. Igualando $f(0)=g(0)\\Rightarrow -a=-1\\Rightarrow a=1$.<br>b) $f(0)=0$ y $f\'(x)=2+\\cos x > 0$ siempre (estrictamente creciente), luego es raíz única.'
+        id: 'mad-2223-c1-b1', region: 'Madrid', year: '2023', block: 'Álgebra', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · B.1 (Empresa conservera de macedonia)',
+        statement: 'Una empresa conservera fabrica latas de macedonia de frutas (melocotón, pera y piña) de $1\\ \\text{kg}$. Las latas contienen 750 gramos de fruta y el resto es agua y azúcar. Si la empresa utiliza la misma cantidad de todas las frutas, el coste en fruta por lata para la conservera es de $1.8$ euros y, si utiliza $0.25\\ \\text{kg}$ de melocotón y 100 gramos más de piña que de pera, el coste en fruta por lata es de $1.9$ euros. Si la empresa paga 18000 euros por un lote compuesto de $3000\\ \\text{kg}$ de melocotón, $3000\\ \\text{kg}$ de pera y $2000\\ \\text{kg}$ de piña, calcule el coste para la empresa de cada kg de melocotón, de pera y de piña. (2.5 puntos)',
+        solution: 'Sistema: $0.25x+0.25y+0.25z=1.8$, $0.25x+0.20y+0.30z=1.9$, $3000x+3000y+2000z=18000$.'
       },
       {
-        id: 'cyl-23-p3-e6', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E6 (f(x) = x(ln x - 1) y su primitiva)',
-        statement: 'a) Determinar dominio, monotonía y extremos relativos de $f(x)=x(\\ln x-1)$ (1).<br>b) Calcular $\\int x(\\ln x-1)\\,dx$ (1).',
-        solution: 'a) Dom: $(0,\\infty)$. $f\'(x)=\\ln x=0\\Rightarrow x=1$. Decrece en $(0,1)$, crece en $(1,\\infty)$, mínimo relativo en $(1,-1)$.<br>b) Por partes: $\\frac{x^2}{2}\\ln x - \\frac{3x^2}{4} + C$.'
+        id: 'mad-2223-c1-b2', region: 'Madrid', year: '2023', block: 'Análisis', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · B.2 (f(x) = x⁴ - 4x - 1)',
+        statement: 'Sea la función $f(x)=x^4-4x-1$.<br>a) (0.5 puntos) Estudie los máximos y los mínimos relativos de $f$.<br>b) (0.5 puntos) Justifique que la función $f$ se anula en un punto del intervalo $[0,2]$.<br>c) (0.75 puntos) Justifique que la ecuación $x^4-4x-1=0$ solo tiene dos raíces reales.<br>d) (0.75 puntos) Halle el área comprendida entre la gráfica de la función y la recta $y=-4x$.',
+        solution: 'a) $f\'(x)=4x^3-4=0\\Rightarrow x=1$, mínimo relativo en $(1,-4)$. b) $f(0)=-1<0$, $f(2)=7>0$ (Bolzano). d) Corte en $x=\\pm 1$. Área $=\\int_{-1}^1 (1-x^4)\\,dx=\\frac{8}{5}\\ \\text{u}^2$.'
       },
       {
-        id: 'cyl-23-p3-e7', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E7 (Límite con raíces)',
-        statement: 'Calcular $\\lim_{x\\to 2}\\frac{\\sqrt{x^3+x-1}-\\sqrt{x^3+1}}{x-2}$. (2 puntos)',
-        solution: 'Multiplicando por el conjugado y simplificando $(x-2)$: límite $=\\frac{1}{2\\sqrt{9}}=\\frac{1}{6}$.'
+        id: 'mad-2223-c1-b3', region: 'Madrid', year: '2023', block: 'Geometría', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · B.3 (Distancia punto-recta y tetraedro)',
+        statement: 'Dados la recta $r\\equiv\\begin{cases}x+y+z=2\\\\ x-z=4\\end{cases}$ y el punto $A(4,-3,4)$, se pide:<br>a) (1.25 puntos) Calcular la distancia del punto $A$ a la recta $r$. ¿En qué punto de la recta se alcanza?<br>b) (1.25 puntos) Calcular el volumen del tetraedro determinado por los planos $x=0$, $y=0$, $z=0$ y el plano perpendicular a $r$ que pasa por el punto $A$.',
+        solution: 'Se obtiene la proyección ortogonal de $A$ sobre $r$ y el plano perpendicular por $A$ para hallar los cortes con los ejes.'
       },
       {
-        id: 'cyl-23-p3-e8', region: 'Castilla y León', year: '2023', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E8 (Área de xe⁻ˣ en [-1, 0])',
-        statement: 'Calcular el área del recinto limitado por $f(x)=xe^{-x}$ y el eje OX en $[-1,0]$. (2 puntos)',
-        solution: 'En $[-1,0]$, $f(x)\\le 0$. Primitiva $F(x)=-(x+1)e^{-x}$. Área $= -\\int_{-1}^0 xe^{-x}\\,dx = 1\\text{ u}^2$.'
+        id: 'mad-2223-c1-b4', region: 'Madrid', year: '2023', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EvAU Madrid 2022-2023 · Conv. 1 · B.4 (Jugador de baloncesto · Binomial y Normal)',
+        statement: 'Un determinado jugador de baloncesto tiene un porcentaje de éxito del 85% en tiros libres y del 20% en tiros desde el centro del campo.<br>a) (1.5 puntos) Para finalizar el calentamiento antes de cada partido el citado jugador lanza cuatro tiros libres y cuatro tiros desde el centro del campo. ¿Cuál es la probabilidad de que acierte tres de los cuatro tiros libres? ¿Cuál es la probabilidad de que acierte tres de los cuatro tiros desde el centro del campo? ¿Y la de que acierte tres tiros libres y tres desde el centro del campo de los ocho lanzados?<br>b) (1 punto) Calcule, mediante la aproximación por una normal, la probabilidad de que el citado jugador falle al menos el 20% de los tiros libres de una serie de 200 tiros libres.',
+        solution: 'a) $B(4, 0.85)$ y $B(4, 0.20)$ independientes. b) Aproximación normal de $B(200, 0.15)$.'
       },
       {
-        id: 'cyl-23-p3-e9', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E9 (Torneo de ajedrez en Salamanca · Bayes)',
-        statement: '50% españoles, 30% europeos no españoles, 20% resto. No pasan de 40 años: 2/3 españoles, 1/2 europeos, 1/3 resto.<br>a) 6 probabilidades (0.6). b) Probabilidad de no pasar de 40 años (0.7). c) Probabilidad de ser español si no pasa de 40 (0.7).',
-        solution: 'b) $P(M)=0.5(\\frac{2}{3})+0.3(\\frac{1}{2})+0.2(\\frac{1}{3})=0.55$.<br>c) $P(E|M)=\\frac{1/3}{0.55}=\\frac{20}{33}\\approx 0.606$.'
+        id: 'mad-2324-c5-a1', region: 'Madrid', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · A.1 (Pila compacta de cajas de sandías)',
+        statement: 'Tras una gran cosecha de sandías en una comarca, la producción se mete en cajas cúbicas de $1\\ \\text{m}$ de lado que se amontonan en una gran pila compacta en forma de ortoedro. Al doble del largo de este ortoedro le faltan $2\\ \\text{m}$ para llegar a ser la suma del ancho y el alto. Pero el largo supera en $8\\ \\text{m}$ al ancho menos el alto. El perímetro de la base es $54\\ \\text{m}$. ¿Cuántas cajas de sandías ha producido esta cosecha? (2.5 puntos)',
+        solution: 'Sistema: $2x+2=y+z$, $x=y-z+8$, $2x+2y=54 \\Rightarrow x=15,\\ y=12,\\ z=11 \\Rightarrow 1980$ cajas.'
       },
       {
-        id: 'cyl-23-p3-e10', region: 'Castilla y León', year: '2023', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2023 · Propuesta 3 · E10 (Dos dados: suma más frecuente)',
-        statement: 'Si lanzamos dos dados cúbicos equiprobables, ¿cuál es la probabilidad de que la suma coincida con la suma más frecuente? (2 puntos)',
-        solution: 'La suma más frecuente es 7 (6 casos favorables de 36). Probabilidad $=\\frac{6}{36}=\\frac{1}{6}$.'
+        id: 'mad-2324-c5-a2', region: 'Madrid', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · A.2 (f(x) = (x³-1)/(x²-1))',
+        statement: 'Dada la función $f(x)=\\frac{x^3-1}{x^2-1}$ se pide:<br>a) (1.25 puntos) Hallar su dominio y estudiar las asíntotas de su gráfica.<br>b) (0.75 puntos) Calcular la recta tangente a la gráfica de $f$ en el punto $(2, 7/3)$.<br>c) (0.5 puntos) Encontrar, si es posible, algún punto $x_0$ tal que la pendiente de la recta tangente a la gráfica de $f$ en el punto $(x_0, f(x_0))$ sea 1.',
+        solution: 'a) Dom: $\\mathbb{R}-\\{-1,1\\}$. AV: $x=-1$ (en $x=1$ es evitable). AO: $y=x$. b) Tangente en $x=2$.'
       },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 5 / 2024 ====================
       {
-        id: 'cyl-24-p5-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E1 (Discusión de sistema con parámetro a)',
-        statement: 'Dado $\\begin{cases}ax+y+z=a\\\\ (a+1)x+y-az=0\\\\ x+(a+1)y=0\\end{cases}$:<br>a) Discutir según $a$ (1.2). b) Resolver si $a=0$ (0.8).',
-        solution: 'a) $|A|=a^2(a+1)$. Si $a\\neq 0,-1$: SCD. Si $a=0$: SCI. Si $a=-1$: SI.<br>b) Para $a=0$: $(x,y,z) = (\\lambda, -\\lambda, 0)$.'
+        id: 'mad-2324-c5-a3', region: 'Madrid', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · A.3 (Recta secante y simétrico de P)',
+        statement: 'Dados el punto $P(-1,2,6)$, el plano $\\pi: 3x-2y+z-5=0$ y la recta $s\\equiv\\frac{x+1}{2}=\\frac{y-2}{1}=\\frac{z-0}{-1}$:<br>a) (1.5 puntos) Halle una ecuación de la recta que pasa por $P$, es secante a $s$ y paralela al plano $\\pi$.<br>b) (1 punto) Halle el simétrico del punto $P$ respecto al plano $\\pi$.',
+        solution: 'a) Corte de $s$ con el plano paralelo a $\\pi$ que pasa por $P$. b) Recta perpendicular a $\\pi$ por $P$.'
       },
       {
-        id: 'cyl-24-p5-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E2 (Inversa, rango y A⁻¹ = 1/4 A)',
-        statement: 'Sea $A=\\begin{pmatrix}a&-2&0\\\\0&-2&0\\\\0&1&a\\end{pmatrix}$. a) ¿Cuándo tiene inversa? (0.4). b) Rango según $a$ (0.6). c) Hallar $a$ para que $A^{-1}=\\frac{1}{4}A$ (1).',
-        solution: 'a) $|A|=-2a^2\\neq 0 \\Leftrightarrow a\\neq 0$. b) rg=3 si $a\\neq 0$, rg=1 si $a=0$. c) $A^2=4I\\Rightarrow a=\\pm 2$ (con $a=2$).'
+        id: 'mad-2324-c5-a4', region: 'Madrid', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · A.4 (Encuesta de transporte público · Normal)',
+        statement: 'Para conocer la opinión de los usuarios sobre su servicio, la empresa de transporte público de una ciudad ha realizado una encuesta. De esa encuesta se desprende que la nota global otorgada al servicio por sus usuarios se puede considerar una normal de media $6.7$ y de desviación típica $1.25$. Si un usuario da una nota menor que 5 se considera que ve como insatisfactorio el servicio; si la nota está entre 5 y 7.5, que para el usuario el servicio es satisfactorio; y si la nota es mayor que 7.5, que el servicio es excelente.<br>a) (0.75 puntos) Elegido un usuario al azar, ¿qué probabilidad hay de que crea que el servicio de la empresa de transportes es excelente?<br>b) (1 punto) Elegido un usuario al azar, ¿qué probabilidad hay de que crea que el servicio de la empresa de transportes es satisfactorio?<br>c) (0.75 puntos) Para conocer de forma más directa la opinión de sus usuarios, de entre todos ellos la empresa convoca a 25 elegidos al azar. ¿Cuál es la probabilidad de que al menos dos de entre los convocados consideren el servicio insatisfactorio?',
+        solution: 'a) $P(X>7.5)=P(Z>0.64)$. b) $P(5<X<7.5)=P(-1.36<Z<0.64)$. c) $B(25, p)$.'
       },
       {
-        id: 'cyl-24-p5-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E3 (Recta paralela en tres formas)',
-        statement: 'Calcular las ecuaciones paramétricas, continua e implícita de la recta $s$ que pasa por $A(1,-2,2)$ y es paralela a $r:\\begin{cases}2x-y+z=8\\\\ x-y+2z=9\\end{cases}$. (2 puntos)',
-        solution: 'Vector director $\\vec{d}=(-1,-3,-1)$. Paramétricas: $(1-t,-2-3t,2-t)$. Continua: $\\frac{x-1}{-1}=\\frac{y+2}{-3}=\\frac{z-2}{-1}$.'
+        id: 'mad-2324-c5-b1', region: 'Madrid', year: '2024', block: 'Álgebra', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · B.1 (Sistema matricial 5X-3Y=A, 3X+6Y=B)',
+        statement: 'Sean $X$ e $Y$ dos matrices reales y cuadradas de orden dos tales que $5X-3Y=A$ y $3X+6Y=B$, con $A=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ y $B=\\begin{pmatrix}39&2\\\\-15&13\\end{pmatrix}$. Se pide:<br>a) (1.5 puntos) Hallar $X$, $Y$ y $X^{-1}$.<br>b) (1 punto) Calcular $A^{127}$.',
+        solution: 'a) Multiplicando la 1.ª por 2 y sumando: $13X=2A+B$. b) $A$ es cíclica de periodo 4: $A^{127}=A^3=-A=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$.'
       },
       {
-        id: 'cyl-24-p5-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E4 (Recta perpendicular y paralela a plano)',
-        statement: 'Dado $\\pi\\equiv 3x+3y+mz=3$ y $r\\equiv\\begin{cases}2x-y+3z=1\\\\ x-y=2\\end{cases}$, determinar $m$ para que sean: a) perpendiculares (1). b) paralelos (1).',
-        solution: 'Vector director de $r$: $(3,3,-1)$. a) Perpendiculares: $m=-1$. b) Paralelos: $9+9-m=0\\Rightarrow m=18$.'
+        id: 'mad-2324-c5-b2', region: 'Madrid', year: '2024', block: 'Análisis', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · B.2 (f(x) = |x|/(x²+1))',
+        statement: 'Sea $f(x)=\\frac{|x|}{x^2+1}$.<br>a) (1.5 puntos) Analice la monotonía y los extremos relativos de $f(x)$.<br>b) (1 punto) Halle el área de la región acotada delimitada por la recta $y=\\frac{1}{2}$ y la gráfica de $f(x)$.',
+        solution: 'a) Par. Máximos en $(\\pm 1, 1/2)$, mínimo en $(0,0)$. b) $2\\int_0^1 (\\frac{1}{2}-\\frac{x}{x^2+1})\\,dx = 1-\\ln 2\\ \\text{u}^2$.'
       },
       {
-        id: 'cyl-24-p5-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E5 (Límite y Bolzano)',
-        statement: 'a) Calcular $\\lim_{x\\to 0}\\frac{\\tan x - \\sin x}{x\\sin x}$ (1).<br>b) Demostrar que la ecuación $x\\sin x = 1$ tiene alguna solución (1).',
-        solution: 'a) Por L\'Hôpital o equivalentes: $\\lim_{x\\to 0}\\frac{x^3/2}{x^2}=0$.<br>b) $f(x)=x\\sin x-1$: $f(0)=-1<0$, $f(\\pi/2)=\\pi/2-1>0$. Por Bolzano tiene raíz en $(0,\\pi/2)$.'
+        id: 'mad-2324-c5-b3', region: 'Madrid', year: '2024', block: 'Geometría', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · B.3 (Emisor láser e incidencia sobre plano)',
+        statement: 'En el punto $A(1,0,-1)$ se encuentra un emisor láser que dispara un rayo de luz (unidimensional) apuntando hacia el punto $B(3,1,0)$. Dicho rayo incide en un punto $P$ del plano $\\pi:\\begin{cases}x=2-\\alpha\\\\ y=2+2\\beta\\\\ z=\\alpha-\\beta\\end{cases}$, $\\alpha,\\beta\\in\\mathbb{R}$. Llamamos al punto $P$ el punto de incidencia del rayo de luz sobre el plano $\\pi$. Se pide:<br>a) (1.25 puntos) Calcular una ecuación del plano de incidencia, es decir, el plano perpendicular a $\\pi$ que contiene al rayo de luz.<br>b) (0.75 puntos) Calcular la distancia que recorre el rayo de luz desde el emisor hasta el punto $P$.<br>c) (0.5 puntos) Calcular el ángulo que debería girar el emisor para que la distancia entre él y el nuevo punto de incidencia sobre $\\pi$ sea mínima.',
+        solution: 'Normal del plano $\\pi$: $(-1,0,1)\\times(0,2,-1)=(-2,-1,-2)$.'
       },
       {
-        id: 'cyl-24-p5-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E6 (f(x) = 2x/(x+1)²)',
-        statement: 'Dada $f(x)=\\frac{2x}{(x+1)^2}$: a) Extremos relativos y monotonía (1). b) Calcular $\\int\\frac{2x}{(x+1)^2}\\,dx$ (1).',
-        solution: 'a) $f\'(x)=\\frac{2(1-x)}{(x+1)^3}$. Máximo en $(1, 1/2)$. b) $2\\ln|x+1|+\\frac{2}{x+1}+C$.'
-      },
-      {
-        id: 'cyl-24-p5-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E7 (Función a trozos y recta tangente)',
-        statement: 'Dada $f(x)=\\begin{cases}x^2+ax+b & x\\le 0\\\\ e^{2x} & x>0\\end{cases}$: a) $a,b$ para que sea continua y derivable en $x=0$ (1.5). b) Recta tangente en $x=1$ (0.5).',
-        solution: 'a) $b=1$, $a=2$. b) $y - e^2 = 2e^2(x-1)$.'
-      },
-      {
-        id: 'cyl-24-p5-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E8 (Parámetros de cúbica con integral)',
-        statement: 'a) Calcular $a,b,c$ para que $f(x)=ax^3-bx+c$ tenga un extremo local en $(1,2)$ y $\\int_0^1 f(x)\\,dx=1$ (1.6). b) ¿Es máximo o mínimo? (0.4).',
-        solution: 'a) $a=-2, b=-6, c=0$ (o equivalente según sistema). b) $f\'\'(1)=6a$: máximo si $a<0$, mínimo si $a>0$.'
-      },
-      {
-        id: 'cyl-24-p5-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E9 (Torneo de tenis Grand Slam)',
-        statement: 'Semifinales A, B, C, D: $P(A)=P(B)$, $P(A)=3P(C)$, $P(C)=P(D)$. Calcular: a) Probabilidad de cada uno (1). b) Que ganen C o D (0.5). c) Que no gane A (0.5).',
-        solution: 'a) $P(C)=P(D)=1/8$, $P(A)=P(B)=3/8$. b) $1/4$. c) $5/8$.'
-      },
-      {
-        id: 'cyl-24-p5-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 5 · E10 (Miopía y sexo · Tabla de contingencia)',
-        statement: '550 mujeres (280 miopes), 420 hombres (190 miopes). $A=$mujer, $B=$hombre, $M=$miope. a) $P(A), P(M|A), P(B\\cap M)$ (0.5). b) $P(M)$ (0.5). c) $P(A|M)$ (1).',
-        solution: 'a) $550/970$, $280/550$, $190/970$. b) $470/970$. c) $280/470\\approx 0.596$.'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 2 / 2024 ====================
-      {
-        id: 'cyl-24-p2-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E1 (Sistema con parámetro λ)',
-        statement: 'a) Discutir $\\begin{cases}\\lambda x+y-z=1\\\\ -x+y+2z=0\\\\ 2y+\\lambda z=1\\end{cases}$ según $\\lambda$ (1.2). b) Resolver para $\\lambda=1$ (0.8).',
-        solution: 'a) $|A|=\\lambda^2-\\lambda-2=(\\lambda-2)(\\lambda+1)$. SCD si $\\lambda\\neq 2,-1$. b) Para $\\lambda=1$, solución única.'
-      },
-      {
-        id: 'cyl-24-p2-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E2 (Ecuación AB + CX = D)',
-        statement: 'Dadas $A=\\begin{pmatrix}1&0&1\\\\1&1&0\\end{pmatrix}$, $B=\\begin{pmatrix}0&2\\\\1&0\\\\-1&1\\end{pmatrix}$, $C=\\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}$ y $D=\\begin{pmatrix}0&3\\\\1&3\\end{pmatrix}$, hallar $X$ tal que $AB+CX=D$. (2 puntos)',
-        solution: '$X=C^{-1}(D-AB)=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\0&1\\end{pmatrix}=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$.'
-      },
-      {
-        id: 'cyl-24-p2-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E3 (Posición relativa y recta perpendicular)',
-        statement: 'Dados $r\\equiv x=y=z$, $\\pi\\equiv x+2y-3z=0$ y $P(1,1,1)$: a) Posición relativa de $r$ y $\\pi$ (1). b) Recta perpendicular a $r$ contenida en $\\pi$ por $P$ (1).',
-        solution: 'a) $r$ está contenida en $\\pi$. b) Vector director $(1,1,1)\\times(1,2,-3)=(-5,4,1)$.'
-      },
-      {
-        id: 'cyl-24-p2-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E4 (Plano por dos puntos paralelo a recta)',
-        statement: 'Determinar el plano que pasa por $P(1,1,2)$ y $Q(3,-1,1)$ y es paralelo a $r\\equiv x-1=y=z$. (2 puntos)',
-        solution: '$\\vec{PQ}=(2,-2,-1)$, $\\vec{d}_r=(1,1,1)$. Normal $(-1,-3,4)$. Plano: $x+3y-4z+4=0$.'
-      },
-      {
-        id: 'cyl-24-p2-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E5 (Raíz única de eˣ + x³ - 2)',
-        statement: 'Dada $f(x)=e^x+x^3-2$, demostrar que se anula para algún valor de $x$ y que ese valor es único. (2 puntos)',
-        solution: '$f(0)=-1<0$, $f(1)=e-1>0$ (Bolzano). $f\'(x)=e^x+3x^2>0$ siempre (unicidad).'
-      },
-      {
-        id: 'cyl-24-p2-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E6 (Continuidad con L\'Hôpital)',
-        statement: 'Dada $f(x)=\\begin{cases}\\frac{\\cos x - a}{bx^2} & x\\neq 0\\\\ 1 & x=0\\end{cases}$, hallar $a\\in\\mathbb{R}$ y $b\\in\\mathbb{R}-\\{0\\}$ para que sea continua en $\\mathbb{R}$. (2 puntos)',
-        solution: '$a=1$ para evitar $\\infty$, y $\\lim_{x\\to 0}\\frac{\\cos x-1}{bx^2}=-\\frac{1}{2b}=1\\Rightarrow b=-\\frac{1}{2}$.'
-      },
-      {
-        id: 'cyl-24-p2-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E7 (Cúbica con extremos en 0 y 2)',
-        statement: 'Calcular $a,b,c$ para que $f(x)=x^3+ax^2+bx+c$ tenga extremos relativos en $x=0$ y $x=2$, y corte al eje OX en $x=1$. (2 puntos)',
-        solution: '$f\'(x)=3x^2+2ax+b$. $f\'(0)=0\\Rightarrow b=0$. $f\'(2)=12+4a=0\\Rightarrow a=-3$. $f(1)=1-3+c=0\\Rightarrow c=2$.'
-      },
-      {
-        id: 'cyl-24-p2-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E8 (Asíntotas e integral racional)',
-        statement: 'a) Dominio y asíntotas de $f(x)=\\frac{\\ln x}{x^2-3x+2}$ (1). b) Calcular $\\int\\frac{1}{x^2-3x+2}\\,dx$ (1).',
-        solution: 'a) Dom: $(0,\\infty)-\\{1,2\\}$. AV: $x=2$ (en $x=1$ es evitable). AH: $y=0$ en $+\\infty$. b) $\\ln\\left|\\frac{x-2}{x-1}\\right|+C$.'
-      },
-      {
-        id: 'cyl-24-p2-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E9 (Automóviles convencionales, híbridos y eléctricos)',
-        statement: '50% convencionales (70% <140CV), 30% híbridos (80% <140CV), 20% eléctricos (85% <140CV). a) Probabilidad de convencional con ≥140CV, y lo mismo para híbrido o eléctrico (1). b) Si tiene ≥140CV, probabilidad de que sea convencional (1).',
-        solution: 'a) $P(C\\cap\\ge 140)=0.15$; $P(H\\cap\\ge 140)=0.06$; $P(E\\cap\\ge 140)=0.03$. Total: $0.24$. b) $0.15/0.24=0.625$.'
-      },
-      {
-        id: 'cyl-24-p2-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 2 · E10 (Partida de ajedrez · Normal)',
-        statement: 'El tiempo de una partida sigue $N(160, 30)$ min. a) Probabilidad de acabar en menos de 2 h (120 min) (1). b) Porcentaje que duran más de 3 h 50 min (230 min) (1).',
-        solution: 'a) $P(Z<-1.33)=0.0918$. b) $P(Z>2.33)=0.0099$ ($0.99\\%$).'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 3 / 2024 ====================
-      {
-        id: 'cyl-24-p3-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E1 (Sistema con parámetro m)',
-        statement: 'a) Estudiar $\\begin{cases}3x+2y-z=1\\\\ x-y+2z=3\\\\ mx+5y-4z=-1\\end{cases}$ según $m$ (1.2). b) Resolver cuando sea SCI (0.8).',
-        solution: 'Se obtiene SCI cuando $m=2$ (o según cálculo del determinante). Solución paramétrica.'
-      },
-      {
-        id: 'cyl-24-p3-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E2 (Producto AB e inversa)',
-        statement: 'Dadas $A=\\begin{pmatrix}1&1&2\\\\0&1&a\\end{pmatrix}$ y $B=\\begin{pmatrix}0&1\\\\1&0\\\\-1&a\\end{pmatrix}$: a) Calcular $AB$ (0.5). b) Estudiar cuándo tiene inversa y calcularla para $a=1$ (1.5).',
-        solution: 'a) $AB=\\begin{pmatrix}-1&1+2a\\\\1-a&a^2\\end{pmatrix}$. b) Invertible si $|AB|=-a^2-(1-a)(1+2a)=a^2-a-1\\neq 0$.'
-      },
-      {
-        id: 'cyl-24-p3-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E3 (Planos perpendicular y paralelo)',
-        statement: 'Dados $\\pi\\equiv 2x+y=3$ y $r\\equiv(\\lambda,1-2\\lambda,1)$: a) Plano perpendicular a $\\pi$ que contenga a $r$ (1). b) ¿Existe plano paralelo a $\\pi$ que contenga a $r$? (1).',
-        solution: 'a) Normal $(1,-2,0)\\times(2,1,0)=(0,0,5)$. Plano: $z=1$. b) Sí, como $r$ es paralela a $\\pi$, el plano es $2x+y=1$.'
-      },
-      {
-        id: 'cyl-24-p3-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E4 (Rectas paralelas y plano que las contiene)',
-        statement: 'a) Valor de $a$ para que $r\\equiv\\begin{cases}x+y-5z=-3\\\\ -2x+z=1\\end{cases}$ y $s\\equiv x+1=\\frac{y-3}{a}=\\frac{z}{2}$ sean paralelas (1). b) Si $a=9$, plano que las contiene (1).',
-        solution: 'a) Vector director de $r$: $(1,9,2)$, luego $a=9$. b) Plano usando $\\vec{d}$ y vector entre un punto de $r$ y uno de $s$.'
-      },
-      {
-        id: 'cyl-24-p3-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E5 (Continuidad y derivabilidad en 0)',
-        statement: 'Sea $f(x)=\\begin{cases}xe^x & x<0\\\\ a\\sin x + b & x\\ge 0\\end{cases}$. Calcular $a,b$ para que sea continua y derivable en $0$. (2 puntos)',
-        solution: 'Continuidad: $b=0$. Derivabilidad: $f\'(0^-)=1$, $f\'(0^+)=a\\Rightarrow a=1$.'
-      },
-      {
-        id: 'cyl-24-p3-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E6 (Estudio completo de e^(x²))',
-        statement: 'Dada $f(x)=e^{x^2}$, determinar dominio, cortes, monotonía, extremos relativos y esbozar gráfica. (2 puntos)',
-        solution: 'Dom: $\\mathbb{R}$. Corte Y: $(0,1)$. $f\'(x)=2xe^{x^2}$. Decrece en $(-\\infty,0)$, crece en $(0,\\infty)$. Mínimo en $(0,1)$.'
-      },
-      {
-        id: 'cyl-24-p3-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E7 (Límite e integral por partes)',
-        statement: 'a) $\\lim_{x\\to 0}\\frac{\\cos(x^2)-1}{\\sin^2(x)}$ (1). b) $\\int_0^1 xe^x\\,dx$ (1).',
-        solution: 'a) $\\lim_{x\\to 0}\\frac{-x^4/2}{x^2}=0$. b) $[xe^x-e^x]_0^1 = 1$.'
-      },
-      {
-        id: 'cyl-24-p3-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E8 (Área entre f(x)=x y g(x)=x³)',
-        statement: 'a) Comprobar que $x$ y $x^3$ solo se cortan en $-1,0,1$ (0.5). b) Área limitada por ambas gráficas (1.5).',
-        solution: 'b) Por simetría: $2\\int_0^1 (x-x^3)\\,dx = 2(\\frac{1}{2}-\\frac{1}{4})=\\frac{1}{2}\\text{ u}^2$.'
-      },
-      {
-        id: 'cyl-24-p3-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E9 (Binomial y probabilidad condicionada)',
-        statement: 'a) Mensaje con error prob 0.2. En 3 mensajes, prob de al menos 2 errores (1). b) $P(A)=1/3, P(B)=1/5, P(A\\cup B)=1/2$. Calcular $P(A\\cap B)$ y $P(A|B)$ (1).',
-        solution: 'a) $P(X\\ge 2)=3(0.2)^2(0.8)+0.2^3=0.104$. b) $P(A\\cap B)=1/30$, $P(A|B)=1/6$.'
-      },
-      {
-        id: 'cyl-24-p3-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 3 · E10 (Opositores · Normal)',
-        statement: 'Notas de 1000 opositores: $N(4, 100/51)$. a) ¿Cuántos superan el 5? (1). b) Porcentaje entre 2 y 5 (1).',
-        solution: 'a) $P(Z>0.51)=0.3050\\Rightarrow 305$ opositores. b) $P(-1.02<Z<0.51)=0.5411$ ($54.11\\%$).'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2024 ====================
-      {
-        id: 'cyl-24-p1-e1', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E1 (Sistema homogéneo con parámetro a)',
-        statement: 'a) Discutir $\\begin{cases}x+\\frac{y}{2}+z=0\\\\ 2ax+y=0\\\\ 2x+y+az=0\\end{cases}$ según $a$ (1.2). b) Resolver para $a=1$ (0.8).',
-        solution: 'a) $|A|=(a-1)(a-2)$. Si $a\\neq 1,2$: SCD (solución trivial). Si $a=1$ o $2$: SCI. b) Para $a=1$: $(0, -2\\lambda, \\lambda)$.'
-      },
-      {
-        id: 'cyl-24-p1-e2', region: 'Castilla y León', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E2 (Determinante, rango y 2PM = M³)',
-        statement: 'Sea $M=\\begin{pmatrix}1&1&2\\\\a&1&0\\\\1&1&a\\end{pmatrix}$. a) Determinante y rango según $a$ (1). b) Para $a=0$, $|P|$ si $2PM=M^3$ (1).',
-        solution: 'a) $|M|=(1-a)(a-2)$. b) Para $a=0$, $|M|=-2$, $8|P||M|=|M|^3\\Rightarrow |P|=\\frac{4}{8}=\\frac{1}{2}$.'
-      },
-      {
-        id: 'cyl-24-p1-e3', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E3 (Simétrico de P respecto a recta r)',
-        statement: 'Hallar el punto simétrico de $P(1,0,-1)$ respecto de $r\\equiv\\frac{x-1}{1}=\\frac{y}{2}=\\frac{z}{2}$. (2 puntos)',
-        solution: 'Plano perpendicular por $P$: $x+2y+2z+1=0$. Corte $Q(7/9, -4/9, -4/9)$. Simétrico $P\'=2Q-P=(5/9,-8/9,1/9)$.'
-      },
-      {
-        id: 'cyl-24-p1-e4', region: 'Castilla y León', year: '2024', block: 'Geometría', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E4 (Rectas paralelas según k)',
-        statement: 'a) Valores de $k$ para que $r_1\\equiv(1,kt,k-2t)$ y $r_2\\equiv\\begin{cases}x+2y+2z=-1\\\\ x+y+z=k\\end{cases}$ sean paralelas (1). b) Para $k=2$, plano que las contiene (1).',
-        solution: 'a) $\\vec{d}_{r_2}=(0,1,-1)$, luego $k=2$. b) Plano usando $\\vec{d}$ y un punto de cada recta.'
-      },
-      {
-        id: 'cyl-24-p1-e5', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E5 (Probar que e⁻ˣ(x-1) = 1 no tiene solución)',
-        statement: 'Probar que la ecuación $e^{-x}(x-1)=1$ no tiene solución para $x\\in\\mathbb{R}$. (2 puntos)',
-        solution: 'Sea $f(x)=e^{-x}(x-1)$. $f\'(x)=e^{-x}(2-x)=0\\Rightarrow x=2$. Máximo absoluto en $x=2$: $f(2)=e^{-2}\\approx 0.135 < 1$.'
-      },
-      {
-        id: 'cyl-24-p1-e6', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E6 (Cúbica con tangente paralela)',
-        statement: 'Hallar $A,B,C$ en $f(x)=x^3+Ax^2+Bx+C$ si $f(-1)=0$, extremo en $x=0$ y tangente en $x=-1$ paralela a $y+3x=0$. (2 puntos)',
-        solution: '$B=0$, $3-2A=-3\\Rightarrow A=3$, $-1+3+C=0\\Rightarrow C=-2$.'
-      },
-      {
-        id: 'cyl-24-p1-e7', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E7 (Estudio completo de eˣ/x)',
-        statement: 'Dada $f(x)=e^x x^{-1}$, determinar dominio, asíntotas, monotonía, extremos y esbozar gráfica. (2 puntos)',
-        solution: 'Dom: $\\mathbb{R}-\\{0\\}$. AV: $x=0$. AH: $y=0$ en $-\\infty$. Mínimo en $(1, e)$.'
-      },
-      {
-        id: 'cyl-24-p1-e8', region: 'Castilla y León', year: '2024', block: 'Análisis', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E8 (Límite e integral por partes)',
-        statement: 'a) $\\lim_{x\\to 0}\\frac{x(e^x-1)}{\\cos x-1}$ (1). b) $\\int_0^2 e^{-x}(x-1)\\,dx$ (1).',
-        solution: 'a) $\\frac{x^2}{-x^2/2}=-2$. b) $[-xe^{-x}]_0^2 = -2e^{-2}$.'
-      },
-      {
-        id: 'cyl-24-p1-e9', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E9 (Taller mecánico · Bayes)',
-        statement: '48% coches (3/4 reparación), 28% motos (1/2 reparación), 24% furgonetas (1/3 reparación). a) Probabilidades (0.2). b) $P(R\\cap F)$, $P(R)$, $P(C|R)$ (1.3). c) ¿C y R independientes? (0.5).',
-        solution: 'b) $P(R\\cap F)=0.08$, $P(R)=0.58$, $P(C|R)=0.36/0.58\\approx 0.621$. c) No son independientes.'
-      },
-      {
-        id: 'cyl-24-p1-e10', region: 'Castilla y León', year: '2024', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EBAU CyL 2024 · Propuesta 1 · E10 (Uso del móvil en Astorga · Normal)',
-        statement: 'Tiempo de uso del móvil: $N(160, 30)$ min. a) Probabilidad de menos de 2 h (1). b) Porcentaje de más de 3 h 50 min (1).',
-        solution: 'a) $0.0918$. b) $0.99\\%$.'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2025 ====================
-      {
-        id: 'cyl-25-p1-1a', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 1a (Sistema con parámetro k)',
-        statement: 'Discutir $\\begin{cases}kx-y-z=1\\\\ x+ky+2kz=1\\end{cases}$ según $k\\in\\mathbb{R}$ y resolverlo para $k=-1$. (1.5 puntos)',
-        solution: 'Sistema de 2 ecuaciones y 3 incógnitas. Para $k=-1$, compatible indeterminado.'
-      },
-      {
-        id: 'cyl-25-p1-1b', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 1b (A² = I + 3A)',
-        statement: 'Sea $A$ cuadrada tal que $A^2=I+3A$. Demostrar que $|A|\\neq 0$ y expresar $A^{-1}$ en función de $A$ e $I$. (1 punto)',
-        solution: '$A(A-3I)=I \\Rightarrow |A||A-3I|=1\\neq 0$, luego $A^{-1}=A-3I$.'
-      },
-      {
-        id: 'cyl-25-p1-2a', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 2A (Área con tangente y límite)',
-        statement: 'Sea $f(x)=12x+3x^2-2x^3$. a) Área entre $f$ y su tangente en $x=1$ (1.5). b) $\\lim_{x\\to 0}\\frac{\\ln(1+x^2)}{xf(x)}$ (1).',
-        solution: 'a) Tangente en $x=1$: $y=12x+1$. b) Límite $=\\frac{1}{12}$.'
-      },
-      {
-        id: 'cyl-25-p1-2b', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 2B (f(x) = x²e⁻ˣ)',
-        statement: 'Sea $f(x)=x^2e^{-x}$. a) Dominio, monotonía, extremos y asíntotas (1.5). b) Área con eje OX en $[0,2]$ (1).',
-        solution: 'a) Mínimo en $(0,0)$, máximo en $(2,4e^{-2})$, AH $y=0$ en $+\\infty$. b) Área $=2-10e^{-2}$.'
-      },
-      {
-        id: 'cyl-25-p1-3a', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 3A (Posición relativa y plano perpendicular)',
-        statement: 'Sean $\\pi\\equiv 5x+my+z=2$ y $r\\equiv(1,1,0)+t(-1,-1,2)$. a) Posición relativa según $m$ (1.5). b) Para $m=1$, plano por $r$ perpendicular a $\\pi$ (1).',
-        solution: 'a) $\\vec{n}\\cdot\\vec{d}=-3-m$. Si $m\\neq -3$ se cortan; si $m=-3$ son paralelos. b) Normal $(-1,-1,2)\\times(5,1,1)$.'
-      },
-      {
-        id: 'cyl-25-p1-3b', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 3B (Planos a distancia 2√3)',
-        statement: 'Sean $\\pi\\equiv x+y-z=2$ y $r\\equiv\\frac{x-1}{-3}=\\frac{y}{2}=\\frac{z-2}{-1}$. a) Plano paralelo a $\\pi$ a distancia $2\\sqrt{3}$ de $r$. ¿Es único? (1.5). b) Plano perpendicular a $\\pi$ por $P(1,0,1)$ y $Q(0,1,0)$ (1).',
-        solution: 'a) No es único, hay dos soluciones: $x+y-z=5$ y $x+y-z=-7$. b) $x+y+2z-3=0$.'
-      },
-      {
-        id: 'cyl-25-p1-4a', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 4A (Truchas del río Tormes)',
-        statement: 'Tamaño $N(28, 6)$ cm. a) Porcentaje entre 19 y 40 cm (1.5). b) Sabiendo que medía >38 cm, prob de >42 cm (1).',
-        solution: 'a) $91.04\\%$. b) $P(X>42|X>38)=\\frac{0.0099}{0.0475}\\approx 0.2084$.'
-      },
-      {
-        id: 'cyl-25-p1-4b', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 1 · Problema 4B (Gimnasio de judo)',
-        statement: '55% mujeres, 45% hombres. 15% del grupo es cinturón verde; 1/5 de las mujeres son cinturón verde. a) % de hombres cinturón verde (1). b) Si es cinturón verde, prob de mujer (0.75). c) Prob de hombre y cinturón verde (0.75).',
-        solution: 'a) $P(H\\cap V)=0.15-0.11=0.04\\Rightarrow P(V|H)=0.04/0.45\\approx 8.89\\%$. b) $0.11/0.15=11/15$. c) $0.04$.'
-      },
-      // ==================== CASTILLA Y LEÓN — MODELO 0 / 2025 Y 2026 ====================
-      {
-        id: 'cyl-25-m0-1b', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 1B (Ecuación matricial y |4M|)',
-        statement: 'a) Con $A,B,C,D$ dadas, hallar $X$ tal que $AB+CX=D$ (1.5). b) Si $M$ es $2\\times 2$ con $|M|=-3$, calcular $|4M|$ y $|(2M)^{-1}|$ (1).',
-        solution: 'b) $|4M|=4^2(-3)=-48$. $|(2M)^{-1}|=\\frac{1}{4(-3)}=-\\frac{1}{12}$.'
-      },
-      {
-        id: 'cyl-25-m0-2', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 2 (f(x) = e⁻ˣ(x-1))',
-        statement: 'a) Dominio, asíntotas, monotonía y extremos de $f(x)=e^{-x}(x-1)$ (1). b) Área en $[1,3]$ (1). c) Raíz única de $g(x)=2x+\\sin x$ (0.5).',
-        solution: 'a) Máximo en $(2, e^{-2})$, AH $y=0$ en $+\\infty$. b) Área $=1-3e^{-2}$. c) $g(0)=0$ y $g\'(x)>0$.'
-      },
-      {
-        id: 'cyl-25-m0-3b', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
-        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 3B (Paralelogramo ABCD)',
-        statement: '$A(1,1,1), B(2,2,2), C(1,3,3)$ son vértices consecutivos del paralelogramo $ABCD$. a) Área (1). b) Plano que lo contiene (1). c) Coordenadas de $D$ (0.5).',
-        solution: 'a) $|\\vec{AB}\\times\\vec{BC}|=|(0,-2,2)|=2\\sqrt{2}$. b) $y-z=0$. c) $D=A+C-B=(0,2,2)$.'
-      },
-      {
-        id: 'cyl-25-m0-4a', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 4A (Nota de corte PAU · Normal)',
-        statement: 'Notas de 1000 estudiantes: $N(6.05, 2.5)$. a) ¿Cuántos superan el 7? (1.25). b) Si hay 330 plazas, nota de corte (1.25).',
-        solution: 'a) $P(Z>0.38)=0.3520\\Rightarrow 352$ estudiantes. b) $P(Z>z)=0.33\\Rightarrow z\\approx 0.44\\Rightarrow x=7.15$.'
-      },
-      {
-        id: 'cyl-25-m0-4b', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL · Modelo 0 (2025/2026) · Problema 4B (Oficina del ayuntamiento)',
-        statement: '70% mujeres (30% <30 años), 30% hombres (40% <30 años). a) Probabilidades (0.5). b) Prob menor de 30 (0.5). c) Hombre no menor de 30 (0.75). d) Si no menor de 30, prob de hombre (0.75).',
-        solution: 'b) $0.33$. c) $0.18$. d) $0.18/0.67\\approx 0.2687$.'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 5 / 2025 ====================
-      {
-        id: 'cyl-25-p5-1a', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 5 · Problema 1A (Sistema con m)',
-        statement: 'a) Discutir $\\begin{cases}mx+2y+z=1\\\\ 2x+my+z=m\\\\ 5x+2y+z=1\\end{cases}$ según $m$ (1.5). b) Resolver para $m=3$ (1).',
-        solution: 'b) Para $m=3$, solución única.'
-      },
-      {
-        id: 'cyl-25-p5-1b', region: 'Castilla y León', year: '2025', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 5 · Problema 1B (M = AᵗA - BBᵗ y XN = C)',
-        statement: 'a) Calcular $M=A^t A - BB^t$ (1). b) Hallar $X$ que cumple $XN=C$ (1.5).',
-        solution: 'b) $X = C N^{-1}$.'
-      },
-      {
-        id: 'cyl-25-p5-2', region: 'Castilla y León', year: '2025', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 5 · Problema 2 (f(x) = 2xe^(-2x²))',
-        statement: 'a) Dominio, monotonía, extremos y asíntotas de $f(x)=2xe^{-2x^2}$ (1.5). b) Área en $[0,2]$ (1).',
-        solution: 'b) Primitiva $-\\frac{1}{2}e^{-2x^2}$. Área $=\\frac{1}{2}(1-e^{-8})$.'
-      },
-      {
-        id: 'cyl-25-p5-3b', region: 'Castilla y León', year: '2025', block: 'Geometría', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 5 · Problema 3B (Producto escalar, vectorial y mixto)',
-        statement: 'a) Hallar $a$ para que $(1,a,0)\\perp(3,-1,5)$ (0.75). b) Vector perpendicular a $(3,-1,5)$ y $(2,6,0)$ (0.75). c) Volumen del paralelepípedo con $(-3,1,2)$ (1).',
-        solution: 'a) $3-a=0\\Rightarrow a=3$. b) $(-30,10,20)$. c) $V=|[\\vec{u},\\vec{v},\\vec{w}]|=140\\text{ u}^3$.'
-      },
-      {
-        id: 'cyl-25-p5-4a', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 5 · Problema 4A (Autobús Madrid-Burgos · Bayes)',
-        statement: 'Accidente en día nublado 0.09, día seco 0.005. En 10 días: 7 secos y 3 nublados. Si hubo accidente: a) Prob de día nublado (1.25). b) Prob de día seco (1.25).',
-        solution: '$P(A)=0.3(0.09)+0.7(0.005)=0.0305$. a) $0.027/0.0305\\approx 0.885$. b) $0.0035/0.0305\\approx 0.115$.'
-      },
-      {
-        id: 'cyl-25-p5-4b', region: 'Castilla y León', year: '2025', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2025 · Propuesta 5 · Problema 4B (Urna: 4 rojas y 2 azules)',
-        statement: 'Dos extracciones sin devolución: a) Distinto color (0.75). b) Segunda azul (0.75). c) Si 2.ª azul, prob 1.ª roja (1).',
-        solution: 'a) $16/30=8/15$. b) $1/3$. c) $4/5$.'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 1 / 2026 ====================
-      {
-        id: 'cyl-26-p1-1', region: 'Castilla y León', year: '2026', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 1 · Problema 1 (Matrices, autovalor y determinante)',
-        statement: 'a) Resolver $\\frac{1}{4}A^2 - AX = B$ (0.5). b) Discutir $(A-\\alpha I)\\vec{x}=(0,0,1)^t$ según $\\alpha$ (1.5). c) Propiedades de determinantes si $|abc;def;ghi|=-2$ (0.5).',
-        solution: 'a) $X=\\frac{1}{4}A - A^{-1}B$. c) Aplicando linealidad e intercambio de columnas se obtiene el resultado exacto.'
-      },
-      {
-        id: 'cyl-26-p1-2b', region: 'Castilla y León', year: '2026', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 1 · Problema 2B (f(x) = x ln x)',
-        statement: 'Considere $f(x)=x\\ln(x)$, $x>0$. a) Derivada (0.75). b) Primitiva (0.75). c) Área con eje OX entre $x=1$ y $x=2$ (1).',
-        solution: 'a) $\\ln x + 1$. b) $\\frac{x^2}{2}\\ln x - \\frac{x^2}{4}$. c) $2\\ln 2 - \\frac{3}{4}\\approx 0.636\\text{ u}^2$.'
-      },
-      {
-        id: 'cyl-26-p1-3b', region: 'Castilla y León', year: '2026', block: 'Geometría', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 1 · Problema 3B (Paralelogramo y tetraedro)',
-        statement: '$A(1,1,1), B(0,2,0)$ vértices consecutivos de $ABCD$ con centro $E(0,0,1)$. a) Otros vértices (1). b) Plano (1). c) Volumen de $ABEO$ (0.5).',
-        solution: 'a) $C(-1,-1,1)$, $D(0,-2,2)$. b) $x+y+z-2=0$. c) $V=\\frac{1}{6}|[\\vec{OA},\\vec{OB},\\vec{OE}]|=\\frac{1}{3}\\text{ u}^3$.'
-      },
-      {
-        id: 'cyl-26-p1-4a', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 1 · Problema 4A (Pantano de Riaño · Normal)',
-        statement: 'Agua almacenada $N(337.2, 40.5)$ hm³ en 365 días. a) Prob > 299.94 hm³ (1). b) Días entre 299.94 y 350.16 hm³ (1). c) Razonar afirmación entre 10 y 330 hm³ (0.5).',
-        solution: 'a) $P(Z>-0.92)=0.8212$. b) $P(-0.92<Z<0.32)=0.4467\\Rightarrow 163$ días.'
-      },
-      {
-        id: 'cyl-26-p1-4b', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 1 · Problema 4B (Lucía, Gloria y María · Bayes)',
-        statement: 'Lucía 45% (90% acierto), Gloria 30% (95% acierto), María 25% (80% acierto). a) Notación (0.5). b) Prob correcto (1). c) Si incorrecto, prob Gloria (1).',
-        solution: 'b) $P(C)=0.89$. c) $P(G|\\overline{C})=\\frac{0.015}{0.11}\\approx 0.1364$.'
-      },
-      // ==================== CASTILLA Y LEÓN — PROPUESTA 6 / 2026 ====================
-      {
-        id: 'cyl-26-p6-1a', region: 'Castilla y León', year: '2026', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 6 · Problema 1A (Sistema con m)',
-        statement: 'a) Discutir $\\begin{cases}(m-10)x-2y-z=-1\\\\ 7x+(m+2)y+2z=m+1\\\\ 5x+2y+z=1\\end{cases}$ según $m$ (1.5). b) Resolver para $m=3$ (1).',
-        solution: 'b) Para $m=3$, sistema compatible determinado.'
-      },
-      {
-        id: 'cyl-26-p6-2a', region: 'Castilla y León', year: '2026', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 6 · Problema 2A (Integral y raíz única)',
-        statement: 'a) Calcular $\\int_0^1 \\frac{x^3-5}{\\sqrt{x}}\\,dx$ (1.25). b) Probar que $f(x)=2-e^x$ tiene una sola raíz real y dar un intervalo (1.25).',
-        solution: 'a) $\\left[\\frac{2}{7}x^{7/2}-10x^{1/2}\\right]_0^1 = -\\frac{68}{7}$. b) $f(0)=1>0, f(1)=2-e<0$, raíz única en $(0,1)$.'
-      },
-      {
-        id: 'cyl-26-p6-2b', region: 'Castilla y León', year: '2026', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 6 · Problema 2B (Función logística e integral)',
-        statement: 'a) Dominio, monotonía, asíntotas y extremos de $f(x)=\\frac{1}{1+e^x}$ (1.5). b) $\\int_0^{\\pi/2}\\sin(x)\\cos(x)\\,dx$ (1).',
-        solution: 'a) Dom: $\\mathbb{R}$, estrictamente decreciente, AH $y=0$ ($+\\infty$) y $y=1$ ($-\\infty$), sin extremos. b) $\\frac{1}{2}$.'
-      },
-      {
-        id: 'cyl-26-p6-4a', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 6 · Problema 4A (Software oculto en móviles · Bayes)',
-        statement: 'Móviles A (20%, 15% espía), N (40%, 10% espía), M (40%, 12% espía). a) Probabilidades (0.3). b) Prob de espía (1). c) Si espía, prob de marca A (1.2).',
-        solution: 'b) $P(E)=0.03+0.04+0.048=0.118$. c) $P(A|E)=0.03/0.118\\approx 0.2542$.'
-      },
-      {
-        id: 'cyl-26-p6-4b', region: 'Castilla y León', year: '2026', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU CyL 2026 · Propuesta 6 · Problema 4B (Bolsa de 20 fichas sin reemplazo)',
-        statement: '20 fichas (1 al 20), 2 extracciones sin reemplazo. a) Ambos múltiplos de 3 (0.5). b) 1.º múlt. 6 y 2.º múlt. 3 (0.75). c) Ninguno múlt. 2 (0.75). d) 2.ª impar sabiendo 1.ª impar (0.5).',
-        solution: 'a) $\\frac{6}{20}\\cdot\\frac{5}{19}=\\frac{3}{38}$. b) $\\frac{3}{20}\\cdot\\frac{5}{19}=\\frac{3}{76}$. c) $\\frac{10}{20}\\cdot\\frac{9}{19}=\\frac{9}{38}$. d) $\\frac{9}{19}$.'
-      },
-      // ==================== MADRID (2023–2026) ====================
-      {
-        id: 'mad-2223-a2', region: 'Madrid', year: '2023', block: 'Análisis', origin: 'Oficial',
-        title: 'EvAU Madrid 2022-2023 · A.2 · Optimización de depósito cilíndrico de vino',
-        statement: 'Depósito cilíndrico de volumen $432\\pi\\text{ dm}^3$. Pérdida lateral $10\\text{ cl/dm}^2$, suelo $20\\text{ cl/dm}^2$. Dimensiones para pérdida mínima.',
-        solution: '$P(r)=\\frac{8640\\pi}{r}+20\\pi r^2\\Rightarrow r=6\\text{ dm}, h=12\\text{ dm}$.'
-      },
-      {
-        id: 'mad-2223-a3', region: 'Madrid', year: '2023', block: 'Geometría', origin: 'Oficial',
-        title: 'EvAU Madrid 2022-2023 · A.3 · Posición relativa, plano y ángulo entre rectas',
-        statement: 'Dadas $r\\equiv\\frac{x}{1}=\\frac{y-1}{-1}=\\frac{z-2}{1}$ y $s\\equiv\\begin{cases}x+2z=1\\\\ y-z=1\\end{cases}$. Posición relativa, plano y ángulo.',
-        solution: 'Se cortan en $A(-1,2,1)$. Plano: $2x+3y+z-5=0$. $\\alpha=\\arccos(\\sqrt{2}/3)$.'
-      },
-      {
-        id: 'mad-2223-a4', region: 'Madrid', year: '2023', block: 'Probabilidad', origin: 'Oficial',
-        title: 'EvAU Madrid 2022-2023 · A.4 · Dado de 9 caras (del 2 al 10)',
-        statement: 'a) Prob primo (0.5). b) En 2 lanzamientos, prob suma par (1). c) Si suma impar, prob 1.º primo (1).',
-        solution: 'a) $4/9$. b) $41/81$. c) $19/40$.'
-      },
-      {
-        id: 'mad-2324-a1', region: 'Madrid', year: '2024', block: 'Álgebra', origin: 'Oficial',
-        title: 'EvAU Madrid 2023-2024 · A.1 · Pila compacta de cajas de sandías',
-        statement: 'Ortoedro de cajas de 1 m: $x-2y+z=2$, $x-y-z=-8$, $2(x+y)=54$. ¿Cuántas cajas hay?',
-        solution: '$x=15, y=12, z=11\\Rightarrow 1980$ cajas.'
-      },
-      {
-        id: 'mad-2425-b12', region: 'Madrid', year: '2025', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU Madrid 2024-2025 · Bloque 1 · Pregunta 1.2 (Rango de AB e inversa de B)',
-        statement: 'Estudiar para qué valores de $a$ la matriz $AB$ tiene rango 3 y calcular $B^{-1}$.',
-        solution: '$a\\notin\\{0,1/3,6\\}$.'
-      },
-      {
-        id: 'mad-2526-p1', region: 'Madrid', year: '2026', block: 'Probabilidad', origin: 'Oficial',
-        title: 'PAU Madrid 2025-2026 · Pregunta 1 · Virus estomacal (Bayes)',
-        statement: '4% infectados (95% síntomas), 96% sanos (0.5% síntomas). a) $P(I|S)$. b) Dos con síntomas, prob al menos una infectada.',
-        solution: 'a) $95/107\\approx 0.8879$. b) $0.9874$.'
-      },
-      {
-        id: 'mad-2526-p2', region: 'Madrid', year: '2026', block: 'Análisis', origin: 'Oficial',
-        title: 'PAU Madrid 2025-2026 · Pregunta 2 · Instalación fotovoltaica doméstica',
-        statement: '$P(t)=3+3\\sin(\\frac{\\pi}{8}(t-12))$ en $[8,20]$. a) Máxima potencia. b) Energía total en kWh.',
-        solution: 'a) Máxima en $t=16$ h ($6\\text{ kW}$). b) $36+24/\\pi\\approx 43.64\\text{ kWh}$.'
-      },
-      {
-        id: 'mad-2526-p3', region: 'Madrid', year: '2026', block: 'Álgebra', origin: 'Oficial',
-        title: 'PAU Madrid 2025-2026 · Pregunta 3 · Conjunto de matrices triangulares S',
-        statement: 'Probar que $AB\\in S$ y hallar cuándo $A\\in S$ es invertible.',
-        solution: 'Invertible si $a\\neq 0$ y $a\\neq -b$.'
-      },
-      {
-        id: 'mad-2526-p41', region: 'Madrid', year: '2026', block: 'Geometría', origin: 'Oficial',
-        title: 'PAU Madrid 2025-2026 · Pregunta 4.1 · Recta r y plano x+y+z=0',
-        statement: 'a) Posición relativa. b) Puntos de $r$ a distancia $\\sqrt{3}$ del plano.',
-        solution: 'a) Perpendicular, corta en $(0,0,0)$. b) $(1,1,1)$ y $(-1,-1,-1)$.'
+        id: 'mad-2324-c5-b4', region: 'Madrid', year: '2024', block: 'Probabilidad', origin: 'Oficial',
+        title: 'EvAU Madrid 2023-2024 · Conv. 5 · B.4 (Biblioteca municipal · Bayes)',
+        statement: 'En la sección de idiomas de una biblioteca municipal se tienen libros, en francés o inglés, de tres categorías: el 50% son cuentos infantiles, el 30%, novelas históricas y el resto, manuales técnicos. Uno de cada cinco de los cuentos está en francés y una de cada tres de las novelas, en inglés. Por otra parte, uno de cada siete de los libros en francés es un manual técnico. Se toma un libro al azar y se pide:<br>a) (1.25 puntos) Calcular la probabilidad de que esté en francés si no es un manual técnico.<br>b) (1.25 puntos) Calcular la probabilidad de que esté escrito en francés, y la probabilidad de que si está en inglés sea una novela histórica.',
+        solution: 'a) $P(F|\\overline{M})=0.30/0.80=0.375$. b) $P(F)=0.35$, $P(N|I)=0.10/0.65=2/13$.'
       }
     ];
 
@@ -1784,23 +1342,99 @@
     let simTimerInterval = null;
     let currentSimQuestions = [];
 
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickRandomExercises(pool, count) {
+      const unsolved = shuffleArray(pool.filter(e => !state.solved.includes(e.id)));
+      const solved = shuffleArray(pool.filter(e => state.solved.includes(e.id)));
+      return [...unsolved, ...solved].slice(0, count);
+    }
+
+    function selectSimOption(slotIdx, optIdx) {
+      const slot = currentSimQuestions[slotIdx];
+      if (!slot) return;
+      slot.selected = optIdx;
+      slot.options.forEach((_, j) => {
+        const btn = document.getElementById(`sim-opt-btn-${slotIdx}-${j}`);
+        const card = document.getElementById(`sim-opt-card-${slotIdx}-${j}`);
+        const active = j === optIdx;
+        if (btn) {
+          btn.className = active
+            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm'
+            : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+        if (card) card.classList.toggle('hidden', !active);
+      });
+    }
+
+    function renderSimQuestionsUI() {
+      document.getElementById('simQuestions').innerHTML = currentSimQuestions.map((slot, i) => {
+        const hasChoice = slot.options.length > 1;
+        const headerButtons = hasChoice
+          ? `<div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Elige una opción:</span>
+              ${slot.options.map((opt, j) => `
+                <button type="button" id="sim-opt-btn-${i}-${j}" onclick="selectSimOption(${i}, ${j})"
+                  class="${j === slot.selected
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                  Opción ${j === 0 ? 'A' : 'B'}${state.solved.includes(opt.id) ? ' (ya hecho)' : ''}
+                </button>
+              `).join('')}
+            </div>`
+          : '';
+
+        const optionCards = slot.options.map((q, j) => `
+          <div id="sim-opt-card-${i}-${j}" class="${j === slot.selected ? '' : 'hidden'} space-y-3 pt-1">
+            <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              ${hasChoice ? `Opción ${j === 0 ? 'A' : 'B'} · ` : ''}${q.title}
+            </div>
+            <p class="text-sm leading-relaxed">${q.statement}</p>
+            <textarea id="simAns-${i}-${j}" rows="4" placeholder="Escribe tu desarrollo aquí para que cuente como resuelto..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div class="font-bold text-sm">Problema ${i + 1} · <span class="text-indigo-600 dark:text-indigo-400">${slot.block}</span></div>
+              ${headerButtons}
+            </div>
+            ${optionCards}
+          </div>
+        `;
+      }).join('');
+    }
+
     function startSimulator() {
       const block = document.getElementById('simBlock').value;
       const mins = parseInt(document.getElementById('simDuration').value, 10);
-      currentSimQuestions = block === 'all' ? EXERCISES.slice(0, 4) : EXERCISES.filter(e => e.block === block).slice(0, 4);
-      if (!currentSimQuestions.length) currentSimQuestions = EXERCISES.slice(0, 2);
+
+      if (block === 'all') {
+        const blocks = ['Álgebra', 'Análisis', 'Geometría', 'Probabilidad'];
+        currentSimQuestions = blocks.map(b => {
+          const pool = EXERCISES.filter(e => e.block === b);
+          const picked = pickRandomExercises(pool, 2);
+          return { block: b, options: picked, selected: 0 };
+        }).filter(slot => slot.options.length > 0);
+      } else {
+        const pool = EXERCISES.filter(e => e.block === block);
+        const picked = pickRandomExercises(pool, 2);
+        currentSimQuestions = picked.map(q => ({ block: q.block, options: [q], selected: 0 }));
+      }
 
       document.getElementById('simConfig').classList.add('hidden');
       document.getElementById('simResults').classList.add('hidden');
       document.getElementById('simActive').classList.remove('hidden');
 
-      document.getElementById('simQuestions').innerHTML = currentSimQuestions.map((q, i) => `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Ejercicio ${i + 1} · ${q.block} · ${q.region} ${q.year}</div>
-          <p class="text-sm">${q.statement}</p>
-          <textarea id="simAns-${i}" rows="4" placeholder="Escribe tu desarrollo aquí..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
-        </div>
-      `).join('');
+      renderSimQuestionsUI();
 
       let secs = mins * 60;
       clearInterval(simTimerInterval);
@@ -1822,20 +1456,48 @@
       const res = document.getElementById('simResults');
       res.classList.remove('hidden');
 
-      state.simHistory.push({ date: new Date().toLocaleDateString('es-ES'), count: currentSimQuestions.length });
+      let newlySolved = 0;
+      const chosenForReview = currentSimQuestions.map((slot, i) => {
+        const optIdx = slot.selected;
+        const q = slot.options[optIdx];
+        const answerText = (document.getElementById(`simAns-${i}-${optIdx}`)?.value || '').trim();
+        const attempted = answerText.length > 0;
+        if (attempted && q && !state.solved.includes(q.id)) {
+          state.solved.push(q.id);
+          newlySolved++;
+        }
+        return { block: slot.block, optIdx, hasChoice: slot.options.length > 1, q, answerText, attempted };
+      });
+
+      const attemptedCount = chosenForReview.filter(item => item.attempted).length;
+      state.simHistory.push({
+        date: new Date().toLocaleDateString('es-ES'),
+        count: attemptedCount,
+        total: chosenForReview.length
+      });
       saveState();
 
       res.innerHTML = `
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-lg font-bold">Soluciones del Simulacro</h3>
+            <div>
+              <h3 class="text-lg font-bold">Soluciones del Simulacro</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Has desarrollado ${attemptedCount} de ${chosenForReview.length} problemas${newlySolved > 0 ? ` (${newlySolved} nuevos marcados como resueltos)` : ''}.
+              </p>
+            </div>
             <button onclick="requestAICorrection()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">Corregir mi examen con IA</button>
           </div>
           <div id="aiFeedbackBox" class="hidden p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-xs"></div>
-          ${currentSimQuestions.map((q, i) => `
+          ${chosenForReview.map((item, i) => `
             <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-              <div class="font-bold text-sm">Ejercicio ${i + 1}: ${q.title}</div>
-              <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${q.solution}</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-sm">Problema ${i + 1} (${item.block}${item.hasChoice ? ` · Opción ${item.optIdx === 0 ? 'A' : 'B'}` : ''}): ${item.q.title}</div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${item.attempted ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}">
+                  ${item.attempted ? 'Marcado como resuelto' : 'Sin responder'}
+                </span>
+              </div>
+              <div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${item.q.solution}</div>
             </div>
           `).join('')}
           <button onclick="document.getElementById('simConfig').classList.remove('hidden'); document.getElementById('simResults').classList.add('hidden');" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Nuevo simulacro</button>
@@ -1849,11 +1511,15 @@
       box.classList.remove('hidden');
       box.textContent = 'Conectando con el servidor de IA...';
       try {
-        const answers = currentSimQuestions.map((q, i) => ({
-          title: q.title,
-          statement: q.statement,
-          studentAnswer: document.getElementById(`simAns-${i}`)?.value || ''
-        }));
+        const answers = currentSimQuestions.map((slot, i) => {
+          const optIdx = slot.selected;
+          const q = slot.options[optIdx];
+          return {
+            title: q.title,
+            statement: q.statement,
+            studentAnswer: document.getElementById(`simAns-${i}-${optIdx}`)?.value || ''
+          };
+        });
         const r = await fetch('/api/ai-correct', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1866,7 +1532,7 @@
         box.innerHTML = `<div class="space-y-2 leading-relaxed">${cleanHtml}</div>`;
         renderMath();
       } catch {
-        box.textContent = 'Corrección con IA pendiente de configuración de servidor. Para activarla sin exponer claves en el navegador, despliega el endpoint POST /api/ai-correct con las variables de entorno AI_API_KEY y AI_MODEL. Mientras tanto, puedes revisar arriba las soluciones completas paso a paso.';
+        box.textContent = 'Corrección con IA pendiente de configuración de servidor.';
       }
     }
 
